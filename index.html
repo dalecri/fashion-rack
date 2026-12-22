@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Closet</title>
-<meta name="claude:search" content="A personal wardrobe app with an icy-blue 2000s look, chrome details and frosted buttons, where your own clothes hang on a clothing rail. Clothes hang sideways like on a real rail; point at a piece and it turns to face you and grows, brush across the rail to make the clothes swing, and tap one to pull it off the rail with a swinging tag that counts how often you wore it. Add your own photos, names, colours and rails. Like a digital closet or outfit catalogue.">
+<meta name="claude:search" content="A personal wardrobe app with an icy-blue 2000s look, chrome details and frosted buttons, where your own clothes hang on a clothing rail. Clothes hang sideways like on a real rail; point at a piece and it turns to face you and grows, brush across the rail to make the clothes swing, and tap one to pull it off the rail with a swinging tag that counts how often you wore it. Switch to the outfit view to swipe a top, a bottom and shoes, shuffle them and log what you wore. Add your own photos, names, colours and rails. Like a digital closet or outfit builder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500;100..125,800&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -206,6 +206,30 @@ input[type=file]{display:none}
 .twinkles span{position:absolute;color:#fff;text-shadow:0 0 8px #9cc4ff;animation:twinkle 3.4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
 
+/* ============================================================
+   OUTFIT view
+   ============================================================ */
+header{gap:16px}
+.views{display:flex;gap:6px;margin-right:auto;margin-left:22px}
+.views .chip{padding:9px 14px}
+.rail-wrap,.caption{transition:opacity .35s,visibility .35s}
+.stage.outfitting .rail-wrap,.stage.outfitting .caption{opacity:0;visibility:hidden;pointer-events:none}
+.outfit{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility .35s}
+.stage.outfitting .outfit{opacity:1;visibility:visible;pointer-events:auto}
+.oday{position:absolute;left:28px;top:14px}
+.oday .cap-name{font-size:clamp(28px,4vw,46px)}
+.orows{position:absolute;left:0;right:0;top:4%;bottom:96px;display:flex;flex-direction:column;justify-content:center}
+.orow{position:relative;touch-action:pan-y;cursor:grab;flex:none;margin:-6px 0}
+.orow:active{cursor:grabbing}
+.orow:first-child{z-index:2}
+.ocell{position:absolute;left:50%;top:0;height:100%;will-change:transform}
+.ocell svg,.ocell img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.ocell.blend{mix-blend-mode:multiply}
+.obar{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;align-items:center;gap:12px}
+.obar .btn{min-width:200px}
+.obar .btn.done{background:var(--accent);border-color:var(--accent)}
+@media (max-width:640px){.views{margin-left:8px}.count{display:none}.logo{font-size:24px}}
+
 /* calmer motion if the device asks for it */
 @media (prefers-reduced-motion:reduce){.ticker-in,.fswing.sway,.tag.sway,.piece,.twinkles span{animation:none!important}}
 
@@ -231,6 +255,10 @@ input[type=file]{display:none}
 
   <header>
     <h1 class="logo" id="logo">CLOSET</h1>
+    <nav class="views" aria-label="View">
+      <button class="chip on" data-view="rail">rail</button>
+      <button class="chip" data-view="outfit">outfit</button>
+    </nav>
     <div class="head-r">
       <span class="count mono" id="count">00</span>
       <button class="pill round" id="menuBtn" aria-label="More">⋯</button>
@@ -257,6 +285,16 @@ input[type=file]{display:none}
       </div>
       <nav class="filters" id="filters"></nav>
     </div>
+
+    <!-- outfit view: swipe each row, shuffle, wear it -->
+    <section class="outfit" id="outfit">
+      <div class="oday"><div class="cap-name" id="oDay"></div><div class="cap-sub mono" id="oDate"></div></div>
+      <div class="orows" id="orows"></div>
+      <div class="obar">
+        <button class="circ" id="shuffleBtn" aria-label="Shuffle">⤮</button>
+        <button class="btn ink" id="wearBtn">wear it</button>
+      </div>
+    </section>
 
     <!-- the piece you tapped, pulled off the rail -->
     <section class="detail" id="detail" aria-live="polite">
@@ -347,7 +385,7 @@ const T = THEMES[KNOBS.theme] || THEMES.softclub;
 document.documentElement.dataset.theme = THEMES[KNOBS.theme] ? KNOBS.theme : 'softclub';
 
 /* The rails (categories) and the shapes you can pick when there's no photo */
-const CATS = ['Tops', 'Knits', 'Outer', 'Bottoms', 'Other'];
+const CATS = ['Tops', 'Knits', 'Outer', 'Bottoms', 'Shoes', 'Other'];
 const SHAPES = {               // shape: [label, default rail]
   tee:    ['Tee', 'Tops'],
   shirt:  ['Shirt', 'Tops'],
@@ -356,7 +394,15 @@ const SHAPES = {               // shape: [label, default rail]
   jacket: ['Jacket', 'Outer'],
   coat:   ['Coat', 'Outer'],
   pants:  ['Pants', 'Bottoms'],
+  sneakers: ['Sneakers', 'Shoes'],
+  boots:  ['Boots', 'Shoes'],
 };
+/* Outfit view: the three rows you swipe, top to bottom, and which rails feed each row */
+const OUTFIT_ROWS = [
+  { key:'top',    cats:['Tops', 'Knits', 'Outer'], size:.36 },
+  { key:'bottom', cats:['Bottoms'],                size:.36 },
+  { key:'shoes',  cats:['Shoes'],                  size:.14 },
+];
 /* Colour swatches. Your own colours get the name of the closest one here. */
 const COLORS = [
   ['Black','#1F1F22'], ['Ink','#2B2D36'], ['Navy','#2A3550'], ['Sky','#A9C3DE'],
@@ -367,7 +413,7 @@ const COLORS = [
   ['Periwinkle','#9FAEE8'], ['Denim','#6F8FB8'], ['Silver','#C3C8D0'], ['Lilac','#C8BFE8'],
 ];
 /* Sample pieces shown the first time. Remove them with ⋯ > Remove samples. */
-const SAMPLE_SET = 'softclub-1';   // change this word to swap in a new sample set
+const SAMPLE_SET = 'softclub-2';   // change this word to swap in a new sample set
 const SAMPLES = [
   { name:'Baby Blue Hoodie',  type:'hoodie', cat:'Tops',    color:'#A8CCF0', note:'Sample · zip-up' },
   { name:'Silver Puffer',     type:'coat',   cat:'Outer',   color:'#C3C8D0', note:'Sample · for -20°' },
@@ -378,6 +424,8 @@ const SAMPLES = [
   { name:'Sky Oxford',        type:'shirt',  cat:'Tops',    color:'#A9C3DE', note:'Sample · button-down' },
   { name:'Lilac Knit',        type:'knit',   cat:'Knits',   color:'#C8BFE8', note:'Sample' },
   { name:'Black Cargos',      type:'pants',  cat:'Bottoms', color:'#2A2D35', note:'Sample' },
+  { name:'White Sneakers',    type:'sneakers', cat:'Shoes', color:'#F4F6FA', note:'Sample', hanger:false },
+  { name:'Grey Boots',        type:'boots',  cat:'Shoes',   color:'#8C93A0', note:'Sample', hanger:false },
 ];
 
 /* ============================================================
@@ -412,6 +460,7 @@ function nearestName(hex){
 
 /* ---------- drawing: hanger + placeholder clothes (all in a 200 × 270 box) ---------- */
 function hangerSVG(type){
+  if (isShoe(type)) return '';
   const hook = `<path d="M100 27 L100 16 C100 5 114 4 114 12" fill="none" stroke="${T.hanger}" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>`;
   if (type === 'pants') { // straight hanger with two clips
     return `<svg class="hanger" viewBox="0 0 200 270">${hook}
@@ -422,7 +471,8 @@ function hangerSVG(type){
     <path d="M100 26 L22 56 L178 56 Z" fill="none" stroke="${T.hanger}" stroke-width="5" stroke-linejoin="round"/></svg>`;
 }
 
-function garmentSVG(type, hex){
+const isShoe = t => t === 'sneakers' || t === 'boots';
+function garmentSVG(type, hex, viewBox){
   const B = hex, D = shade(hex, -.2), D2 = shade(hex, -.38), L = shade(hex, .16);
   const S = 'stroke="rgba(20,18,15,.25)" stroke-width="1.2" stroke-linejoin="round"';
   const sleevesLong = `M80 40 Q100 54 120 40 L140 46 Q162 54 168 80 L182 196 Q172 202 162 198 L150 104`;
@@ -494,6 +544,24 @@ function garmentSVG(type, hex){
         <path d="M48 110 L40 254 L56 254 L62 114Z M152 110 L160 254 L144 254 L138 114Z" fill="#000" opacity=".07"/>`;
       break;
     }
+    case 'sneakers': {
+      const one = (dx, dy, f) => `<g transform="translate(${dx} ${dy})">
+        <path d="M12 238 Q10 226 26 222 L44 214 Q50 204 60 202 L66 209 L76 203 Q88 202 88 214 L90 238 Z" fill="${f}" ${S}/>
+        <path d="M8 238 L92 238 Q94 248 86 250 L14 250 Q6 248 8 238 Z" fill="#FBFCFE" ${S}/>
+        <path d="M40 220 L48 214 M45 224 L53 217 M50 228 L58 220" stroke="${D}" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M66 226 Q74 222 84 226" stroke="${D}" stroke-width="2" fill="none"/>
+        <path d="M12 236 Q18 230 28 230" stroke="${D}" stroke-width="1.4" fill="none"/></g>`;
+      g = one(78, -6, D) + one(0, 0, B);
+      break;
+    }
+    case 'boots': {
+      const one = (dx, dy, f) => `<g transform="translate(${dx} ${dy})">
+        <path d="M22 242 L22 168 Q22 158 34 158 L62 158 Q68 158 68 168 L70 208 Q92 212 96 230 L96 242 Z" fill="${f}" ${S}/>
+        <rect x="18" y="240" width="82" height="12" rx="3" fill="#2A2D35"/>
+        <path d="M24 178 L66 178" stroke="${L}" stroke-width="2" opacity=".7"/></g>`;
+      g = one(70, -8, D) + one(0, 0, B);
+      break;
+    }
     case 'pants':
       g = `<path d="M54 54 L146 54 L154 252 L112 252 L101 114 L99 114 L88 252 L46 252 Z" fill="${B}" ${S}/>
         <rect x="54" y="54" width="92" height="13" fill="${D}"/>
@@ -504,12 +572,15 @@ function garmentSVG(type, hex){
         <path d="M54 67 L46 252 L60 252 L64 70Z M146 67 L154 252 L140 252 L136 70Z" fill="#000" opacity=".07"/>`;
       break;
   }
-  return `<svg class="g-svg" viewBox="0 0 200 270">${g}</svg>`;
+  return `<svg class="g-svg" viewBox="${viewBox || '0 0 200 270'}">${g}</svg>`;
 }
+/* how much of the 200 x 270 box each shape fills, for the outfit view */
+const CROP = { tee:'14 34 172 182', shirt:'10 34 180 182', hoodie:'10 8 180 210', knit:'10 34 180 182',
+  jacket:'10 32 180 184', coat:'10 32 180 226', pants:'38 50 124 206', sneakers:'12 192 176 66', boots:'16 150 168 106' };
 
 /* one complete piece: hanger + (your photo or a drawn placeholder) */
 function pieceHTML(it){
-  const showHanger = it.hanger !== false;
+  const showHanger = it.hanger !== false && !(isShoe(it.type) && !it.photo);
   const hanger = showHanger ? hangerSVG(it.photo ? 'tee' : it.type) : '';
   const body = it.photo
     ? `<img src="${it.photo}" alt="" class="${it.blend ? 'blend' : ''}" draggable="false">`
@@ -558,7 +629,7 @@ function resize(){
   rootStyle.setProperty('--w', W + 'px');
   rootStyle.setProperty('--fw', Math.round(fw) + 'px');
 }
-addEventListener('resize', resize);
+addEventListener('resize', () => { resize(); if (typeof view !== 'undefined' && view === 'outfit') { rememberOutfit(); buildOutfit(); } });
 
 /* ---------- build the rail ---------- */
 function render(){
@@ -583,6 +654,7 @@ function render(){
   });
   renderFilters();
   renderChrome();
+  if (typeof view !== 'undefined' && view === 'outfit') { rememberOutfit(); buildOutfit(); }
 }
 
 function renderFilters(){
@@ -653,6 +725,7 @@ function tick(t){
   const spread = Math.max(0, W * KNOBS.hoverGrow * .5 + W * .2 - W * KNOBS.railSpacing) + 6;
   vis.forEach((it, i) => {
     const el = els.get(it.id), p = phys.get(it.id); if (!el || !p) return;
+    if (it.cat === 'Shoes') { p.a = 0; p.w = 0; }          // shoes sit on the floor, no swinging
     p.w += -KNOBS.springiness * p.a * dt;
     p.w *= Math.pow(KNOBS.damping, dt);
     p.a = Math.max(-28, Math.min(28, p.a + p.w * dt));
@@ -670,8 +743,115 @@ function tick(t){
     sw.style.transform = `perspective(${W * 5}px) rotate(${p.a.toFixed(3)}deg) rotateY(${p.r.toFixed(2)}deg)`;
     sw.style.filter = turn > .02 ? `brightness(${(1 - turn * .14).toFixed(3)})` : '';
   });
+  if (view === 'outfit') outfitTick(dt);
   requestAnimationFrame(tick);
 }
+
+/* ---------- outfit view: swipe a top, a bottom and shoes ---------- */
+const outfit = $('#outfit'), orows = [];
+function rowItems(row){ return items.filter(it => row.cats.includes(it.cat)); }
+function outfitPieceHTML(it){
+  if (it.photo) return `<img src="${it.photo}" alt="" draggable="false">`;
+  return garmentSVG(it.type, it.color, CROP[it.type]);
+}
+function buildOutfit(){
+  const H = $('#orows').clientHeight || stage.clientHeight * .8;
+  $('#orows').innerHTML = '';
+  orows.length = 0;
+  OUTFIT_ROWS.forEach(def => {
+    const list = rowItems(def); if (!list.length) return;
+    const old = buildOutfit.keep && buildOutfit.keep[def.key];
+    let idx = Math.max(0, list.findIndex(it => it.id === old));
+    const h = Math.round(H * def.size), w = Math.round(h * (def.key === 'shoes' ? 1.6 : .9));
+    const el = document.createElement('div');
+    el.className = 'orow'; el.style.height = h + 'px';
+    el.innerHTML = list.map((it, i) => `<div class="ocell ${it.photo && it.blend ? 'blend' : ''}" data-i="${i}" style="width:${w}px;margin-left:${-w / 2}px">${outfitPieceHTML(it)}</div>`).join('');
+    $('#orows').appendChild(el);
+    const row = { def, list, el, cells: [...el.children], idx, pos: idx, w, drag: null };
+    orows.push(row);
+    hookRow(row);
+  });
+  buildOutfit.keep = null;
+}
+function rememberOutfit(){ buildOutfit.keep = {}; orows.forEach(r => buildOutfit.keep[r.def.key] = r.list[r.idx] && r.list[r.idx].id); }
+function hookRow(row){
+  const step = () => row.w * .78;
+  row.el.addEventListener('pointerdown', e => {
+    row.drag = { x0: e.clientX, x: e.clientX, t: e.timeStamp, vx: 0, start: row.pos, moved: false, cell: e.target.closest('.ocell') };
+    try { row.el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  row.el.addEventListener('pointermove', e => {
+    const d = row.drag; if (!d) return;
+    const dx = e.clientX - d.x0; if (Math.abs(dx) > 6) d.moved = true;
+    d.vx = (e.clientX - d.x) / Math.max(8, e.timeStamp - d.t); d.x = e.clientX; d.t = e.timeStamp;
+    row.pos = Math.max(-.4, Math.min(row.list.length - .6, d.start - dx / step()));
+  });
+  const end = e => {
+    const d = row.drag; if (!d) return; row.drag = null;
+    if (!d.moved) {                          // a tap: bring that piece to the middle
+      const c = d.cell; if (c) setRow(row, +c.dataset.i, true);
+      return;
+    }
+    setRow(row, Math.round(row.pos - d.vx * 6), true);
+  };
+  row.el.addEventListener('pointerup', end);
+  row.el.addEventListener('pointercancel', end);
+}
+function setRow(row, i, bounce){
+  row.idx = Math.max(0, Math.min(row.list.length - 1, i));
+  if (bounce) row.kick = 1;
+}
+function outfitTick(dt){
+  orows.forEach(row => {
+    if (!row.drag) row.pos += (row.idx - row.pos) * .18 * dt;
+    row.kick = (row.kick || 0) * Math.pow(.9, dt);
+    row.cells.forEach((c, i) => {
+      const p = i - row.pos, a = Math.min(Math.abs(p), 1.4);
+      if (Math.abs(p) > 3.5) { c.style.opacity = 0; return; }
+      const wob = i === row.idx ? Math.sin(performance.now() / 70) * row.kick * 3 : 0;
+      c.style.transform = `translateX(${(p * row.w * .78).toFixed(1)}px) scale(${(1 - .48 * Math.min(a, 1)).toFixed(3)}) rotate(${(p * -5 + wob).toFixed(2)}deg)`;
+      c.style.opacity = (1 - .55 * Math.min(a, 1) - .3 * Math.max(0, a - 1)).toFixed(3);
+      c.style.zIndex = 10 - Math.round(Math.abs(p));
+    });
+  });
+}
+function shuffleOutfit(){
+  orows.forEach((row, k) => setTimeout(() => {
+    if (row.list.length < 2) return setRow(row, row.idx, true);
+    let n; do { n = Math.floor(Math.random() * row.list.length); } while (n === row.idx);
+    setRow(row, n, true);
+  }, k * 110));
+}
+function wearOutfit(){
+  const n = new Date(), today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`, ids = [];
+  orows.forEach(row => {
+    const it = row.list[row.idx]; if (!it) return;
+    it.worn = (it.worn || 0) + 1; it.lastWorn = today; DB.put(it); ids.push(it.id);
+    row.kick = 1;
+  });
+  if (!ids.length) return;
+  try { const log = JSON.parse(localStorage.getItem('closet.outfits') || '[]'); log.push({ date: today, ids }); localStorage.setItem('closet.outfits', JSON.stringify(log.slice(-200))); } catch (e) {}
+  const b = $('#wearBtn'); b.textContent = 'worn ✦'; b.classList.add('done');
+  clearTimeout(wearOutfit.t); wearOutfit.t = setTimeout(() => { b.textContent = 'wear it'; b.classList.remove('done'); }, 1600);
+  renderChrome();
+}
+$('#shuffleBtn').onclick = shuffleOutfit;
+$('#wearBtn').onclick = wearOutfit;
+
+/* switching between the rail and the outfit view */
+let view = 'rail';
+function setView(v){
+  if (current) { stage.classList.remove('detailing'); const el = els.get(current); el && el.classList.remove('lifted'); current = null; }
+  view = v;
+  stage.classList.toggle('outfitting', v === 'outfit');
+  document.querySelectorAll('.views .chip').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  if (v === 'outfit') { rememberOutfit(); buildOutfit(); }
+  try { localStorage.setItem('closet.view', v); } catch (e) {}
+}
+document.querySelectorAll('.views .chip').forEach(b => b.onclick = () => setView(b.dataset.view));
+const now = new Date();
+$('#oDay').textContent = now.toLocaleDateString('en-CA', { weekday: 'long' }).toLowerCase();
+$('#oDate').textContent = now.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }).toLowerCase();
 
 /* ---------- detail view ---------- */
 const focus = $('#focus'), fswing = $('#fswing'), tag = $('#tag');
@@ -797,6 +977,7 @@ $('#fShapes').addEventListener('click', e => {
   const b = e.target.closest('.shape'); if (!b) return;
   draft.type = b.dataset.k;
   if (!catTouched) draft.cat = SHAPES[draft.type][1];
+  if (isShoe(draft.type)) draft.hanger = false;
   drawSheet();
 });
 $('#fCats').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; draft.cat = b.dataset.c; catTouched = true; drawSheet(); });
@@ -883,6 +1064,7 @@ $('#importFile').addEventListener('change', e => {
 /* keyboard: Esc goes back, arrows flip through pieces */
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (draft) closeSheet(); else closeDetail(); }
+  if (!draft && view === 'outfit' && (e.key === 's' || e.key === 'S')) shuffleOutfit();
   if (!draft && current && e.key === 'ArrowRight') step(1);
   if (!draft && current && e.key === 'ArrowLeft') step(-1);
 });
@@ -900,10 +1082,12 @@ addEventListener('keydown', e => {
     try { localStorage.setItem('closet.sampleSet', SAMPLE_SET); } catch (e) {}
   }
   if (!items.length && !gone) {
-    items = SAMPLES.map((s, i) => ({ id: 'sample-' + i, ...s, colorName: nearestName(s.color), photo: null, blend: false, hanger: true, worn: 0, order: i, sample: true }));
+    items = SAMPLES.map((s, i) => ({ id: 'sample-' + i, hanger: true, ...s, colorName: nearestName(s.color), photo: null, blend: false, worn: 0, order: i, sample: true }));
     items.forEach(it => DB.put(it));
   }
   render();
+  let saved = 'rail'; try { saved = localStorage.getItem('closet.view') || 'rail'; } catch (e) {}
+  if (saved === 'outfit') setView('outfit');
   requestAnimationFrame(tick);
 })();
 </script>
