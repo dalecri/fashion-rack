@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Closet</title>
-<meta name="claude:search" content="A personal wardrobe app where your own clothes hang on a clothing rail. Clothes hang sideways like on a real rail; point at a piece and it turns to face you and grows, brush across the rail to make the clothes swing, and tap one to pull it off the rail with a swinging tag that counts how often you wore it. Add your own photos, names, colours and rails. Like a digital closet or outfit catalogue.">
+<meta name="claude:search" content="A personal wardrobe app with an icy-blue 2000s look, chrome details and frosted buttons, where your own clothes hang on a clothing rail. Clothes hang sideways like on a real rail; point at a piece and it turns to face you and grows, brush across the rail to make the clothes swing, and tap one to pull it off the rail with a swinging tag that counts how often you wore it. Add your own photos, names, colours and rails. Like a digital closet or outfit catalogue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500;100..125,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500;100..125,800&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <!--
   CLOSET — a rail of your real clothes.
   One file, nothing to install. Everything you add stays in this browser
@@ -156,8 +156,58 @@ header{display:flex;align-items:center;justify-content:space-between;padding:16p
 .sheet-foot .btn{flex:1}
 input[type=file]{display:none}
 
+/* ============================================================
+   SOFT CLUB theme: icy blue, chrome, frosted buttons, lowercase
+   ============================================================ */
+[data-theme=softclub]{--sans:"Unbounded", ui-rounded, system-ui, sans-serif;--mono:"Space Mono", ui-monospace, Menlo, monospace;--metal:#AFC0D8}
+[data-theme=softclub] body{font-stretch:normal;
+  background:
+    radial-gradient(55% 45% at 12% 18%, #F6FAFF 0, rgba(246,250,255,0) 70%),
+    radial-gradient(45% 40% at 88% 80%, #B9D3F5 0, rgba(185,211,245,0) 70%),
+    radial-gradient(35% 30% at 72% 8%, #EAF1FF 0, rgba(234,241,255,0) 70%),
+    var(--bg);
+  background-attachment:fixed}
+[data-theme=softclub] .mono{text-transform:lowercase;letter-spacing:.04em}
+[data-theme=softclub] .ticker{background:linear-gradient(90deg,#c3d1e8,#f7faff 25%,#aebfdc 50%,#f7faff 75%,#c3d1e8);color:var(--ink);
+  font-family:var(--mono);text-transform:lowercase;letter-spacing:.08em;border-bottom:1px solid rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(40,80,160,.12)}
+[data-theme=softclub] .logo{font-weight:800;text-transform:lowercase;letter-spacing:-.02em;font-size:34px;
+  background:linear-gradient(180deg,#ffffff 0%,#b7c9e6 42%,#35548f 54%,#9db8e2 78%,#eef5ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(20,36,77,.35))}
+[data-theme=softclub] .logo::after{content:" ✦";font-size:.55em;vertical-align:.6em;color:#7FA8F0;-webkit-text-fill-color:#7FA8F0}
+/* buttons: flat frosted glass with a hairline edge; filled ones are plain navy */
+[data-theme=softclub] .pill,[data-theme=softclub] .chip,[data-theme=softclub] .btn.line,[data-theme=softclub] .circ{
+  border:1px solid rgba(20,36,77,.32);background:rgba(255,255,255,.32);color:var(--ink);box-shadow:none;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:var(--mono);text-transform:lowercase;letter-spacing:.03em}
+[data-theme=softclub] .pill:hover,[data-theme=softclub] .chip:hover,[data-theme=softclub] .btn.line:hover,[data-theme=softclub] .circ:hover{background:rgba(255,255,255,.6)}
+[data-theme=softclub] .pill.solid,[data-theme=softclub] .chip.on,[data-theme=softclub] .btn.ink{
+  background:var(--ink);color:#E6F0FC;border-color:var(--ink);text-shadow:none;box-shadow:none}
+[data-theme=softclub] .circ.fill,[data-theme=softclub] .btn.line.warn{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:none}
+[data-theme=softclub] .btn{border-radius:999px}
+[data-theme=softclub] .btn.ink{font-family:var(--sans);font-weight:600;text-transform:lowercase}
+[data-theme=softclub] .rod{background:linear-gradient(#ffffff,#a9b9d2 55%,#eef4fb);box-shadow:0 3px 8px rgba(40,80,160,.18)}
+[data-theme=softclub] .rod::before,[data-theme=softclub] .rod::after{background:linear-gradient(90deg,#c7d3e6,#ffffff,#9fb1cd);border-radius:6px}
+[data-theme=softclub] .cap-name,[data-theme=softclub] .d-name{font-weight:800;text-transform:lowercase;letter-spacing:-.03em;text-shadow:0 0 30px rgba(255,255,255,.9)}
+[data-theme=softclub] .cap-name{font-size:clamp(30px,5.2vw,58px)}
+[data-theme=softclub] .d-name{font-size:clamp(34px,4.6vw,60px)}
+[data-theme=softclub] .panel{background:rgba(255,255,255,.38);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.85);border-radius:30px;padding:30px;box-shadow:0 20px 50px rgba(40,80,160,.15)}
+[data-theme=softclub] .tag .card{background:linear-gradient(135deg,#ffffff 0%,#c4d4ec 40%,#ffffff 52%,#9fb6da 100%);color:var(--ink);
+  border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(40,80,160,.25);border-radius:12px}
+[data-theme=softclub] .tag .card b{color:#2f6be6}
+[data-theme=softclub] .tag .string{background:#9fb1cd}
+[data-theme=softclub] .sheet{background:rgba(228,239,251,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-left:1px solid #fff}
+[data-theme=softclub] .sheet h2{text-transform:lowercase;font-weight:800}
+[data-theme=softclub] .preview{background:#e4effb}
+[data-theme=softclub] .field{border:1px solid rgba(20,36,77,.25);background:rgba(255,255,255,.6);border-radius:16px}
+[data-theme=softclub] .menu{background:rgba(240,246,255,.95);border:1px solid #fff;box-shadow:0 10px 30px rgba(40,80,160,.2)}
+/* little twinkles in the background */
+.twinkles{position:fixed;inset:0;pointer-events:none;display:none}
+[data-theme=softclub] .twinkles{display:block}
+.twinkles span{position:absolute;color:#fff;text-shadow:0 0 8px #9cc4ff;animation:twinkle 3.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+
 /* calmer motion if the device asks for it */
-@media (prefers-reduced-motion:reduce){.ticker-in,.fswing.sway,.tag.sway,.piece{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ticker-in,.fswing.sway,.tag.sway,.piece,.twinkles span{animation:none!important}}
 
 /* --- smaller screens / iPad portrait --- */
 @media (max-width:860px), (orientation:portrait){
@@ -171,6 +221,11 @@ input[type=file]{display:none}
 </style>
 </head>
 <body>
+<div class="twinkles" aria-hidden="true">
+  <span style="left:8%;top:22%;font-size:14px">✦</span><span style="left:91%;top:16%;font-size:18px;animation-delay:1.1s">✦</span>
+  <span style="left:76%;top:58%;font-size:11px;animation-delay:.5s">✦</span><span style="left:22%;top:64%;font-size:16px;animation-delay:2s">✦</span>
+  <span style="left:55%;top:12%;font-size:10px;animation-delay:2.6s">✦</span><span style="left:94%;top:70%;font-size:12px;animation-delay:1.6s">✦</span>
+</div>
 <div class="app">
   <div class="ticker"><span class="ticker-in" id="ticker"></span></div>
 
@@ -270,11 +325,8 @@ input[type=file]{display:none}
    1. KNOBS — change these freely
    ============================================================ */
 const KNOBS = {
-  closetName:   'CLOSET',     // the big word top-left
-  background:   '#ECE6DC',    // page colour (a light colour keeps white photo backgrounds invisible)
-  ink:          '#1D1B18',    // text + lines
-  accent:       '#E2553A',    // the tag and the "next" button
-  hangerColor:  '#3B3029',    // wooden hanger colour
+  theme:        'softclub',   // 'softclub' (icy blue, chrome, 2000s) or 'bone' (the first calm version)
+  closetName:   'closet',     // the big word top-left
   itemWidth:    220,          // biggest width (px) of one piece on the rail
   hoverGrow:    1.2,          // how much a piece grows when you point at it (1 = not at all)
   turnAngle:    64,           // how far pieces are turned sideways on the rail (0 = all face you)
@@ -285,6 +337,14 @@ const KNOBS = {
   showTicker:   true,         // the moving strip of names at the very top
 };
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) KNOBS.swingAmount = 0;
+
+/* Theme colours. Keep the background light so white photo backgrounds melt away. */
+const THEMES = {
+  softclub: { background:'#DDEBF9', ink:'#14244D', accent:'#4D8DFF', hanger:'#8FA2C2', sep:'✦' },
+  bone:     { background:'#ECE6DC', ink:'#1D1B18', accent:'#E2553A', hanger:'#3B3029', sep:'•' },
+};
+const T = THEMES[KNOBS.theme] || THEMES.softclub;
+document.documentElement.dataset.theme = THEMES[KNOBS.theme] ? KNOBS.theme : 'softclub';
 
 /* The rails (categories) and the shapes you can pick when there's no photo */
 const CATS = ['Tops', 'Knits', 'Outer', 'Bottoms', 'Other'];
@@ -303,19 +363,21 @@ const COLORS = [
   ['Forest','#3F5B45'], ['Olive','#6E6A3E'], ['Sage','#A7B29A'], ['Mustard','#D4A63A'],
   ['Rust','#B5562F'], ['Brick','#8E3B2E'], ['Burgundy','#5E2530'], ['Pink','#E3A9B0'],
   ['Oat','#D9C7A7'], ['Camel','#B98C5A'], ['Brown','#5A4232'], ['Grey','#8B8A86'],
-  ['Charcoal','#47474A'], ['White','#F7F5F0'],
+  ['Charcoal','#47474A'], ['White','#F7F5F0'], ['Baby blue','#A8CCF0'], ['Ice','#E4EEF8'],
+  ['Periwinkle','#9FAEE8'], ['Denim','#6F8FB8'], ['Silver','#C3C8D0'], ['Lilac','#C8BFE8'],
 ];
 /* Sample pieces shown the first time. Remove them with ⋯ > Remove samples. */
+const SAMPLE_SET = 'softclub-1';   // change this word to swap in a new sample set
 const SAMPLES = [
-  { name:'Oat Knit',        type:'knit',   cat:'Knits',   color:'#D9C7A7', note:'Sample · wool blend' },
-  { name:'Forest Hoodie',   type:'hoodie', cat:'Tops',    color:'#3F5B45', note:'Sample · heavy cotton' },
-  { name:'Ink Tee',         type:'tee',    cat:'Tops',    color:'#2B2D36', note:'Sample' },
-  { name:'Sky Oxford',      type:'shirt',  cat:'Tops',    color:'#A9C3DE', note:'Sample · button-down' },
-  { name:'Rust Overshirt',  type:'jacket', cat:'Outer',   color:'#B5562F', note:'Sample · corduroy' },
-  { name:'Field Jacket',    type:'jacket', cat:'Outer',   color:'#6E6A3E', note:'Sample' },
-  { name:'Navy Wool Coat',  type:'coat',   cat:'Outer',   color:'#2A3550', note:'Sample · for -20°' },
-  { name:'Grey Trousers',   type:'pants',  cat:'Bottoms', color:'#8B8A86', note:'Sample' },
-  { name:'Mustard Knit',    type:'knit',   cat:'Knits',   color:'#D4A63A', note:'Sample' },
+  { name:'Baby Blue Hoodie',  type:'hoodie', cat:'Tops',    color:'#A8CCF0', note:'Sample · zip-up' },
+  { name:'Silver Puffer',     type:'coat',   cat:'Outer',   color:'#C3C8D0', note:'Sample · for -20°' },
+  { name:'White Baby Tee',    type:'tee',    cat:'Tops',    color:'#F4F6FA', note:'Sample' },
+  { name:'Track Jacket',      type:'jacket', cat:'Outer',   color:'#233A6E', note:'Sample · two stripes' },
+  { name:'Periwinkle Knit',   type:'knit',   cat:'Knits',   color:'#9FAEE8', note:'Sample' },
+  { name:'Baggy Jeans',       type:'pants',  cat:'Bottoms', color:'#6F8FB8', note:'Sample · light wash' },
+  { name:'Sky Oxford',        type:'shirt',  cat:'Tops',    color:'#A9C3DE', note:'Sample · button-down' },
+  { name:'Lilac Knit',        type:'knit',   cat:'Knits',   color:'#C8BFE8', note:'Sample' },
+  { name:'Black Cargos',      type:'pants',  cat:'Bottoms', color:'#2A2D35', note:'Sample' },
 ];
 
 /* ============================================================
@@ -328,10 +390,10 @@ const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 
 // apply knobs to the page
 const rootStyle = document.documentElement.style;
-rootStyle.setProperty('--bg', KNOBS.background);
-rootStyle.setProperty('--ink', KNOBS.ink);
-rootStyle.setProperty('--accent', KNOBS.accent);
-rootStyle.setProperty('--hanger', KNOBS.hangerColor);
+rootStyle.setProperty('--bg', T.background);
+rootStyle.setProperty('--ink', T.ink);
+rootStyle.setProperty('--accent', T.accent);
+rootStyle.setProperty('--hanger', T.hanger);
 rootStyle.setProperty('--gap', KNOBS.railSpacing);
 $('#logo').textContent = KNOBS.closetName;
 if (!KNOBS.showTicker) $('.ticker').style.display = 'none';
@@ -350,14 +412,14 @@ function nearestName(hex){
 
 /* ---------- drawing: hanger + placeholder clothes (all in a 200 × 270 box) ---------- */
 function hangerSVG(type){
-  const hook = `<path d="M100 27 L100 16 C100 5 114 4 114 12" fill="none" stroke="${KNOBS.hangerColor}" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>`;
+  const hook = `<path d="M100 27 L100 16 C100 5 114 4 114 12" fill="none" stroke="${T.hanger}" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>`;
   if (type === 'pants') { // straight hanger with two clips
     return `<svg class="hanger" viewBox="0 0 200 270">${hook}
-      <path d="M100 26 L100 40 M34 40 L166 40" stroke="${KNOBS.hangerColor}" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M100 26 L100 40 M34 40 L166 40" stroke="${T.hanger}" stroke-width="5" stroke-linecap="round" fill="none"/>
       <rect x="58" y="36" width="8" height="24" rx="2" fill="#77736c"/><rect x="134" y="36" width="8" height="24" rx="2" fill="#77736c"/></svg>`;
   }
   return `<svg class="hanger" viewBox="0 0 200 270">${hook}
-    <path d="M100 26 L22 56 L178 56 Z" fill="none" stroke="${KNOBS.hangerColor}" stroke-width="5" stroke-linejoin="round"/></svg>`;
+    <path d="M100 26 L22 56 L178 56 Z" fill="none" stroke="${T.hanger}" stroke-width="5" stroke-linejoin="round"/></svg>`;
 }
 
 function garmentSVG(type, hex){
@@ -539,8 +601,9 @@ $('#filters').addEventListener('click', e => {
 
 function renderChrome(){
   $('#count').textContent = pad(items.length);
-  const names = items.map(it => esc(it.name)).join(' &nbsp;•&nbsp; ') || KNOBS.closetName;
-  $('#ticker').innerHTML = (names + ' &nbsp;•&nbsp; ').repeat(6);
+  const sep = ` &nbsp;${T.sep}&nbsp; `;
+  const names = items.map(it => esc(it.name)).join(sep) || esc(KNOBS.closetName);
+  $('#ticker').innerHTML = (names + sep).repeat(6);
   if (!captionId || !find(captionId)) { const v = visible()[0]; captionId = v ? v.id : null; }
   setCaption(captionId);
 }
@@ -803,7 +866,7 @@ $('#menu').addEventListener('click', e => {
   if (act === 'samples') {
     items.filter(it => it.sample).forEach(it => { DB.del(it.id); phys.delete(it.id); });
     items = items.filter(it => !it.sample);
-    localStorage.setItem('closet.samplesGone', '1');
+    try { localStorage.setItem('closet.samplesGone', '1'); } catch (e) {}
     captionId = null; render();
   }
 });
@@ -829,7 +892,14 @@ addEventListener('keydown', e => {
   resize();
   await DB.open();
   items = await DB.all();
-  if (!items.length && !localStorage.getItem('closet.samplesGone')) {
+  let gone = false, set = null;
+  try { gone = !!localStorage.getItem('closet.samplesGone'); set = localStorage.getItem('closet.sampleSet'); } catch (e) {}
+  if (set !== SAMPLE_SET) {   // an older sample set: swap it for this one (your own pieces stay)
+    items.filter(it => it.sample).forEach(it => DB.del(it.id));
+    items = items.filter(it => !it.sample);
+    try { localStorage.setItem('closet.sampleSet', SAMPLE_SET); } catch (e) {}
+  }
+  if (!items.length && !gone) {
     items = SAMPLES.map((s, i) => ({ id: 'sample-' + i, ...s, colorName: nearestName(s.color), photo: null, blend: false, hanger: true, worn: 0, order: i, sample: true }));
     items.forEach(it => DB.put(it));
   }
