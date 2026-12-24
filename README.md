@@ -1,9 +1,9 @@
 # fashion-rack
 
-Closet: a single-file wardrobe app. Your clothes hang sideways on a rail, turn to face you when you point at them, swing when you brush past, and tap off the rail with a tag that counts how often you wore them.
+Closet: a single-file wardrobe app made from photos of real clothes. Pieces hang sideways on a rail inside a lit wardrobe, turn to face you when you point at them, swing when you brush past, and lift off the rail with a tag that counts how often you wore them. Caps sit on the shelf, and the outfit view stacks a cap, a top and bottoms the way you'd wear them.
 
 - Open `index.html` in a browser. No install, no account. Everything you add stays in that browser.
-- Add pieces with **+ Add**: photo, name, shape, rail, colour, note.
-- Photos: cutouts (iPad Photos, long-press the item) or a plain white background work best.
-- Settings to tweak are in the `KNOBS` block at the top of the script.
-- Back up with ⋯ > Save backup.
+- Add pieces with **+**: photo, name, shape, rail, size, colour, note.
+- Photos: cutouts (iPad Photos, long-press the item) or a plain background work best.
+- Settings to tweak are in the `KNOBS` block at the top of the script. Your photographed pieces are listed right under it.
+- The **⋯** menu has the movement slider and backups.
