@@ -44,7 +44,7 @@ body{font:400 14px/1.45 var(--font);-webkit-tap-highlight-color:transparent;-web
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.38;cursor:default}
-button:focus-visible,.field:focus-visible,label:focus-within{outline:2px solid currentColor;outline-offset:3px}
+button:focus-visible,.menu a:focus-visible,.field:focus-visible,label:focus-within{outline:2px solid currentColor;outline-offset:3px}
 h1,h2,p{margin:0}
 [hidden]{display:none!important}
 #safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -87,8 +87,11 @@ header{position:absolute;left:0;right:0;top:0;height:var(--top);padding:env(safe
 #paints button::before{content:"";width:28px;height:28px;border-radius:50%;background:linear-gradient(var(--o) 62%,var(--i) 62%);box-shadow:0 0 0 1px rgba(0,0,0,.14)}
 #paints .on::before{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
 .slide{display:block;padding:8px 14px 0;color:var(--soft)}
-.menu button{display:block;width:100%;text-align:left;height:44px;padding:0 14px;color:var(--soft);text-transform:lowercase;border-radius:12px}
-@media (hover:hover){.menu button:hover{color:var(--ink)}}
+.menu button,.menu a{display:block;width:100%;text-align:left;height:44px;padding:0 14px;color:var(--soft);text-transform:lowercase;border-radius:12px}
+.menu a{line-height:44px;text-decoration:none}
+.menu{max-height:calc(100dvh - 72px - env(safe-area-inset-top));overflow-y:auto}
+@media (max-height:430px){.menu{padding-block:4px}.menu button,.menu a{height:36px;line-height:36px}}
+@media (hover:hover){.menu button:hover,.menu a:hover{color:var(--ink)}}
 
 /* --- the rail: invisible buttons over the clothes, so tapping, scrolling and keyboards all work --- */
 .scroller{position:absolute;left:0;right:0;top:var(--top);bottom:var(--bottom);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;visibility:hidden}
@@ -402,6 +405,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
         <button data-act="export">Save backup</button>
         <button data-act="import">Load backup</button>
         <button data-act="swap">Start an empty closet</button>
+        <a href="about/" target="_top" id="aboutLink">About Closet</a>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" tabindex="-1" aria-label="Backup file">
     </div>
@@ -2064,6 +2068,7 @@ $('#removeBtn').onclick = () => {
 $('#sheetClose').onclick = closeSheet; veil.onclick = () => { if (draft) closeSheet(); closeCard(); }; $('#addBtn').onclick = () => openSheet(null); $('#firstTag').onclick = () => openSheet(null); sheet.inert = true;
 
 /* ---------- the ⋯ menu: paint, movement, moth, backup ---------- */
+if (self !== top) $('#aboutLink').remove();          // no "About" when the app is already showing inside the about page
 const menuOpen = on => { $('#menu').classList.toggle('open', on); $('#menuBtn').setAttribute('aria-expanded', on); };
 $('#menuBtn').onclick = e => { e.stopPropagation(); menuOpen(!$('#menu').classList.contains('open')); };
 $('#menu').addEventListener('click', e => { if (!e.target.closest('[data-act]') || e.target.dataset.act === 'moth') e.stopPropagation(); });
