@@ -1,9 +1,15 @@
 # fashion-rack
 
-Closet: a single-file wardrobe app made from photos of real clothes. Pieces hang sideways on a rail inside a lit wardrobe, turn to face you when you point at them, swing when you brush past, and lift off the rail with a tag that counts how often you wore them. Caps sit on the shelf and shoes on the floor. The outfit view stacks a cap, a top, bottoms and shoes the way you'd wear them, and the jacket button adds a layer on top.
+Closet: a single-file wardrobe app made from photos of real clothes. Painted doors swing open on a lit wardrobe where pieces hang sideways on a rail, turn to face you when you point at them and swing when you brush past. Caps sit on the shelf and shoes on the floor.
 
-- Open `index.html` in a browser. No install, no account. Everything you add stays in that browser.
-- Add pieces with **+**: photo, name, shape, rail, size, colour, note.
-- Photos: cutouts (iPad Photos, long-press the item) or a plain background work best.
-- Settings to tweak are in the `KNOBS` block at the top of the script. Your photographed pieces are listed right under it.
-- The **⋯** menu has the movement slider and backups.
+- **Closet:** tap a piece to pull it out, log a wear, try it on or edit it. Sort by kind, colour or most worn, or search.
+- **Mirror:** swipe a cap, top, jacket, bottoms and shoes. Tap a piece to pin it, shuffle the rest, keep a look, wear it. The arrows dress another day.
+- **Diary:** a washing line with every outfit pegged to its day, the looks you kept, and the numbers.
+- **The moth** sits on whatever you haven't worn for the longest time. Tap it for the next one.
+- **The cord** turns the light off. Your finger is the torch.
+
+Open `index.html` in a browser. No install, no account, works offline. Everything you add stays in that browser, so use **⋯ > save backup** now and then.
+
+- Add pieces with **+**: choose or paste a photo and the background is cut away on the device. Erase and bring back fix the edge.
+- Settings are in the `KNOBS` block at the top of the script, wardrobe colours in `PAINTS` right under it, then the list of photographed pieces.
+- **⋯** has the paint colours, the movement slider, the moth, backups and an empty closet to start your own.
