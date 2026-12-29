@@ -13,3 +13,5 @@ Open `index.html` in a browser. No install, no account, works offline. Everythin
 - Add pieces with **+**: choose or paste a photo and the background is cut away on the device. Erase and bring back fix the edge.
 - Settings are in the `KNOBS` block at the top of the script, wardrobe colours in `PAINTS` right under it, then the list of photographed pieces.
 - **⋯** has the paint colours, the movement slider, the moth, backups and an empty closet to start your own.
+
+The page about the app is `about/index.html`, live at heycristobal.com/fashion-rack/about/. Its words are plain HTML, and the easy things to change (`KNOBS`, `PAINTS`, `RAIL`, `WEEK`) are at the top of its script.
