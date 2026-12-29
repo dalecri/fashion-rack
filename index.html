@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Closet">
+<meta name="apple-mobile-web-app-title" content="Polilla">
 <meta name="theme-color" content="#294F40">
-<title>Closet</title>
+<title>Polilla</title>
 <meta name="claude:search" content="A personal wardrobe app made from photos of real clothes. Painted doors swing open on a lit wardrobe where shirts and jeans hang sideways on a rail and turn to face you. A mirror view builds outfits by swiping and shuffling, a washing-line diary keeps what was worn each day, and a small moth settles on whatever hasn't been worn. Add a photo and the background is cut away on the device. A digital closet and outfit planner.">
 <!--
-  CLOSET: a wardrobe of your real clothes.
+  POLILLA: a wardrobe of your real clothes. (Polilla is Spanish for moth.)
   One file, nothing to install, works offline. Everything you add stays in this browser,
   so use the ⋯ menu > "Save backup" now and then.
 
@@ -268,10 +268,18 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .open #doorL{transform:rotateY(-108deg)}.open #doorR{transform:rotateY(108deg)}
 .door i{position:absolute;left:12%;right:12%;border-radius:3px;box-shadow:inset 3px 3px 0 rgba(0,0,0,.20),inset -3px -3px 0 rgba(255,255,255,.13),inset 14px 16px 26px rgba(0,0,0,.11),0 0 0 1px rgba(0,0,0,.05)}
 .door i:nth-of-type(1){top:7%;height:46%}.door i:nth-of-type(2){bottom:7%;height:22%}
-.door b{position:absolute;top:62%;transform:translateY(-50%);font-weight:600;font-size:min(23vw,20vh);line-height:1;letter-spacing:-.08em;color:var(--on)}
-#doorL b{right:0;padding-right:.02em}#doorR b{left:0}
+.door b{position:absolute;top:62%;transform:translate(calc(-50% - .04em),-50%);white-space:nowrap;font-weight:600;font-size:min(20vw,20vh);line-height:1;letter-spacing:-.08em;color:var(--on)}
+#doorL b{left:100%}#doorR b{left:0}          /* the whole name is on both doors, so the gap runs through the middle letter */
+/* the moth sits where the dot of the i goes, and flies off when the doors open */
+#dotMoth{position:absolute;left:50%;top:62%;width:.56em;height:.485em;margin:-.62em 0 0 -.28em;font-size:min(20vw,20vh);z-index:2;filter:drop-shadow(-.02em .04em .02em rgba(20,14,8,.4));transition:transform .5s cubic-bezier(.2,.7,.3,1) calc(var(--time) * .85),opacity .1s calc(var(--time) * .85)}
+#dotMoth svg{display:block;width:100%;height:100%;overflow:visible}
+#dotMoth .w{transform-origin:60px 50px;transform:scaleX(.9)}#dotMoth .w.r{transform:scaleX(-.9)}
+.open #dotMoth,.gone #dotMoth{transform:translate(-1.1em,-2.3em) rotate(-22deg) scale(.7);opacity:0;transition:transform calc(var(--time) * .8) cubic-bezier(.45,.05,.6,1),opacity .3s calc(var(--time) * .5)}
+.open #dotMoth .w{animation:dotFlap .16s 10 alternate}.open #dotMoth .w.r{animation-name:dotFlapR}
+@keyframes dotFlap{to{transform:scaleX(.3)}}@keyframes dotFlapR{to{transform:scaleX(-.3)}}
 .door u{position:absolute;top:47%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff3cf,#d9ab53 38%,#8a5f1e 78%);box-shadow:-5px 9px 9px rgba(0,0,0,.35)}
 #doorL u{right:14px}#doorR u{left:14px}
+@media (min-aspect-ratio:1/1){.door u{top:36%}}      /* wide screens: knobs higher, so they clear the moth */
 .door::after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity var(--time)}
 .open .door::after{opacity:.35}
 
@@ -405,7 +413,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
         <button data-act="export">Save backup</button>
         <button data-act="import">Load backup</button>
         <button data-act="swap">Start an empty closet</button>
-        <a href="about/" target="_top" id="aboutLink">About Closet</a>
+        <a href="about/" target="_top" id="aboutLink">About Polilla</a>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" tabindex="-1" aria-label="Backup file">
     </div>
@@ -414,7 +422,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <canvas id="fly" hidden></canvas>
 
   <!-- the doors -->
-  <div id="doors" aria-hidden="true"><div class="door" id="doorL"><i></i><i></i><b></b><u></u></div><div class="door" id="doorR"><i></i><i></i><b></b><u></u></div></div>
+  <div id="doors" aria-hidden="true"><div class="door" id="doorL"><i></i><i></i><b></b><u></u></div><div class="door" id="doorR"><i></i><i></i><b></b><u></u></div><div id="dotMoth"></div></div>
 </div>
 
 <!-- add / edit a piece -->
@@ -464,7 +472,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
    3. KNOBS. Change these freely.
    ============================================================ */
 const KNOBS = {
-  closetName:  'closet',     // the word painted across the doors
+  closetName:  'polilla',    // the name painted across the doors. When its middle letter is an i, the moth sits on it as the dot
   paint:       'bottle',     // the colour the wardrobe starts in (pick a name from PAINTS below)
   lampWarmth:  .6,          // 0 = white light, 1 = very warm light
   lampPower:   1,            // how bright the light under the shelf is
@@ -2088,12 +2096,12 @@ $('#menu').addEventListener('click', e => {
   if (act === 'moth') { store.set('moth', moth.on ? 'off' : 'on'); if (moth.on) moth.on = false; else moth.start(); moth.flying = true; mothWord(); wake(); }
   if (act === 'export') {
     const blob = new Blob([JSON.stringify({ app: 'closet', v: 3, items, outfits: wornLog(), looks: store.list('looks') }, null, 1)], { type: 'application/json' }), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `closet-backup-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    a.href = URL.createObjectURL(blob); a.download = `polilla-backup-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   if (act === 'import') $('#importFile').click();
   if (act === 'swap') swapCloset();
 });
-$('#importFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(loadBackup).catch(() => flash('Not a closet backup')); });
+$('#importFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(loadBackup).catch(() => flash('Not a Polilla backup')); });
 async function loadBackup(text){
   const data = JSON.parse(text), list = Array.isArray(data) ? data : data.items; if (!Array.isArray(list)) throw 0;
   const good = tidy(list.filter(it => it && it.id)).keep; good.forEach(it => { const i = items.findIndex(x => x.id === it.id); if (i >= 0) items[i] = it; else items.push(it); DB.put(it); });
@@ -2123,7 +2131,7 @@ function tidy(list){
 
 /* ---------- the doors ---------- */
 const doors = $('#doors'); let shut = true;
-{ const n = KNOBS.closetName, half = Math.ceil(n.length / 2); $('#doorL b').textContent = n.slice(0, half); $('#doorR b').textContent = n.slice(half); }
+{ const n = KNOBS.closetName; $('#doorL b').textContent = $('#doorR b').textContent = n; if (n.length % 2 && n[(n.length - 1) / 2] === 'i') $('#dotMoth').append($('#moth svg').cloneNode(true)); }
 doors.style.setProperty('--time', KNOBS.doorTime + 's');
 const wait = ms => new Promise(go => setTimeout(go, ms));
 async function openDoors(){

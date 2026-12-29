@@ -1,6 +1,6 @@
 # fashion-rack
 
-Closet: a single-file wardrobe app made from photos of real clothes. Painted doors swing open on a lit wardrobe where pieces hang sideways on a rail, turn to face you when you point at them and swing when you brush past. Caps sit on the shelf and shoes on the floor.
+Polilla (Spanish for moth): a single-file wardrobe app made from photos of real clothes. Painted doors swing open on a lit wardrobe where pieces hang sideways on a rail, turn to face you when you point at them and swing when you brush past. Caps sit on the shelf and shoes on the floor.
 
 - **Closet:** tap a piece to pull it out, log a wear, try it on or edit it. Sort by kind, colour or most worn, or search.
 - **Mirror:** swipe a cap, top, jacket, bottoms and shoes. Tap a piece to pin it, shuffle the rest, keep a look, wear it. The arrows dress another day.

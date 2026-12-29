@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Closet wardrobe app</title>
-<meta name="description" content="Closet hangs your real clothes in a wardrobe on your screen. Take a photo, try outfits in the mirror, and see what you wore.">
+<title>Polilla wardrobe app</title>
+<meta name="description" content="Polilla hangs your real clothes in a wardrobe on your screen. Take a photo, try outfits in the mirror, and see what you wore.">
 <meta name="theme-color" content="#2C5545">
 <link rel="canonical" href="https://heycristobal.com/fashion-rack/about/">
 <!-- What people see when the link is shared. The picture is share.jpg, beside this file -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://heycristobal.com/fashion-rack/about/">
-<meta property="og:title" content="Closet, wear what you own">
+<meta property="og:title" content="Polilla, wear what you own">
 <meta property="og:description" content="Your real clothes, in a wardrobe on your screen.">
 <meta property="og:image" content="https://heycristobal.com/fashion-rack/about/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="font-600.woff2" as="font" type="font/woff2" crossorigin>
 <!--
-  The page about CLOSET. What's in here, top to bottom:
+  The page about POLILLA (Spanish for moth). What's in here, top to bottom:
     1. HOW IT LOOKS     sizes and colours
     2. THE PAGE         all the words, in plain HTML. Change them freely
     3. EASY THINGS      which clothes hang where, the paints, the speeds
@@ -83,10 +83,18 @@ section{position:relative;transition:background-color .6s,color .6s}
 .open .leaf.l{transform:rotateY(-108deg)}.open .leaf.r{transform:rotateY(108deg)}
 .leaf i{position:absolute;left:12%;right:12%;border-radius:3px;box-shadow:inset 3px 3px 0 rgba(0,0,0,.20),inset -3px -3px 0 rgba(255,255,255,.13),inset 14px 16px 26px rgba(0,0,0,.11)}
 .leaf i:nth-of-type(1){top:7%;height:46%}.leaf i:nth-of-type(2){bottom:7%;height:22%}
-.leaf b{position:absolute;top:62%;transform:translateY(-50%);font-weight:600;font-size:min(23vw,20vh);line-height:1;letter-spacing:-.08em}
-.leaf.l b{right:0;padding-right:.02em}.leaf.r b{left:0}
+.leaf b{position:absolute;top:62%;transform:translate(calc(-50% - .04em),-50%);white-space:nowrap;font-weight:600;font-size:min(20vw,20vh);line-height:1;letter-spacing:-.08em}
+.leaf.l b{left:100%}.leaf.r b{left:0}      /* the whole name is on both doors, so the gap runs through the i */
+/* the moth is the dot of the i, and flies off when the doors open */
+.dot{position:absolute;left:50%;top:62%;width:.56em;height:.485em;margin:-.62em 0 0 -.28em;font-size:min(20vw,20vh);z-index:2;pointer-events:none;filter:drop-shadow(-.02em .04em .02em rgba(20,14,8,.4));transition:transform 1.2s cubic-bezier(.45,.05,.6,1),opacity .3s .75s}
+.dot svg{display:block;width:100%;height:100%;overflow:visible}
+.dot .w{transform-origin:60px 50px;transform:scaleX(.9)}.dot .w.r{transform:scaleX(-.9)}
+.open .dot{transform:translate(-1.1em,-2.3em) rotate(-22deg) scale(.7);opacity:0}
+.open .dot .w{animation:dotFlap .16s 10 alternate}.open .dot .w.r{animation-name:dotFlapR}
+@keyframes dotFlap{to{transform:scaleX(.3)}}@keyframes dotFlapR{to{transform:scaleX(-.3)}}
 .leaf u{position:absolute;top:47%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff3cf,#d9ab53 38%,#8a5f1e 78%);box-shadow:-5px 9px 9px rgba(0,0,0,.35)}
 .leaf.l u{right:14px}.leaf.r u{left:14px}
+@media (min-aspect-ratio:1/1){#doors .leaf u{top:36%}}      /* wide screens: knobs higher, so they clear the moth */
 
 /* the photo */
 .photo{padding:clamp(80px,12vw,170px) 0}
@@ -135,7 +143,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 /* moth */
 .mothy{padding:clamp(80px,11vw,150px) 0 0;overflow:hidden}
 .mothy .wrap{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
-.mothy h2{max-width:13ch}
+.mothy h2{max-width:19ch}
 .mothy p{font-size:19px;opacity:.86}
 .bar{position:relative;height:clamp(390px,44vw,560px);margin-top:clamp(40px,6vw,80px)}
 .bar .rod{top:20px}
@@ -169,7 +177,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .screen button{position:absolute;inset:0;width:100%;height:100%;transition:opacity .4s}
 .screen .leaf{background:#2C5545;color:#F4EEDF}
-.screen .leaf b{font-size:min(92px,23vw)}
+.screen .leaf b,.screen .dot{font-size:min(80px,20vw)}
 .phone.nap button{animation:knock 5s infinite}
 @keyframes knock{0%,86%,100%{transform:none}89%,94%{transform:scale(.988)}91.5%,96%{transform:scale(1.004)}}
 
@@ -203,17 +211,17 @@ footer a{text-underline-offset:4px;padding:8px 0;margin:-8px 0}
 <body>
 
 <!-- ============ 2. THE PAGE ============ -->
-<div id="doors" aria-hidden="true"><div class="leaf l"><i></i><i></i><b>clo</b><u></u></div><div class="leaf r"><i></i><i></i><b>set</b><u></u></div></div>
+<div id="doors" aria-hidden="true"><div class="leaf l"><i></i><i></i><b>polilla</b><u></u></div><div class="leaf r"><i></i><i></i><b>polilla</b><u></u></div><div class="dot"></div></div>
 
-<header class="top"><span></span><a class="pill away" href="../" data-open>Open Closet</a></header>
+<header class="top"><span></span><a class="pill away" href="../" data-open>Open Polilla</a></header>
 
 <main id="top">
 
 <section class="hero boards" id="hero">
   <div class="words">
     <h1>Wear what you own.</h1>
-    <p>Closet hangs your real clothes in a wardrobe on your screen.</p>
-    <a class="pill dark" href="../" data-open id="hero-open">Open Closet</a>
+    <p>Polilla hangs your real clothes in a wardrobe on your screen.</p>
+    <a class="pill dark" href="../" data-open id="hero-open">Open Polilla</a>
     <p class="when">On the web today. App Store soon.</p>
   </div>
   <div class="rail" id="rail"><div class="rod"></div></div>
@@ -254,8 +262,8 @@ footer a{text-underline-offset:4px;padding:8px 0;margin:-8px 0}
 
 <section class="mothy frame" id="mothy">
   <div class="wrap">
-    <h2>The moth finds what you never wear.</h2>
-    <p>Tap a piece to wear it.</p>
+    <h2>Polilla is Spanish for moth.</h2>
+    <p>This one finds what you never wear. Tap a piece to wear it.</p>
   </div>
   <div class="bar" id="bar"><div class="rod"></div></div>
 </section>
@@ -268,7 +276,7 @@ footer a{text-underline-offset:4px;padding:8px 0;margin:-8px 0}
 <section class="try boards" id="try">
   <h2>This one is the real app.</h2>
   <p>Knock to open it.</p>
-  <div class="phone nap"><div class="screen" id="screen"><button aria-label="Open the real app here"><span class="leaf l"><i></i><i></i><b>clo</b><u></u></span><span class="leaf r"><i></i><i></i><b>set</b><u></u></span></button></div></div>
+  <div class="phone nap"><div class="screen" id="screen"><button aria-label="Open the real app here"><span class="leaf l"><i></i><i></i><b>polilla</b><u></u></span><span class="leaf r"><i></i><i></i><b>polilla</b><u></u></span><span class="dot"></span></button></div></div>
 </section>
 
 <section class="facts" id="facts">
@@ -286,10 +294,10 @@ footer a{text-underline-offset:4px;padding:8px 0;margin:-8px 0}
   <div class="back" aria-hidden="true"><div class="bar" id="dark-bar"><div class="rod"></div></div><div class="torch"></div></div>
   <div class="end-words">
     <h2>What’s at the back of yours?</h2>
-    <a class="pill" href="../" data-open>Open Closet</a>
+    <a class="pill" href="../" data-open>Open Polilla</a>
     <p class="when">On the web today. App Store soon.</p>
   </div>
-  <footer><span>Closet</span><a href="https://heycristobal.com/">Made by Cristobal</a></footer>
+  <footer><span>Polilla</span><a href="https://heycristobal.com/">Made by Cristobal</a></footer>
 </section>
 
 </main>
@@ -319,7 +327,7 @@ footer a{text-underline-offset:4px;padding:8px 0;margin:-8px 0}
 // Clothes are named after their picture: 'rugby' is pieces/hung-rugby.webp
 // ============================================================
 const KNOBS = {
-  app: '../',              // where every "Open Closet" button goes
+  app: '../',              // where every "Open Polilla" button goes
   doorWait: 900,           // how long the doors stay shut when the page opens, in thousandths of a second
   turnEvery: 2600,         // how often the rail turns the next piece to face you
   swing: 1,                // how much clothes swing (0 = not at all)
@@ -581,10 +589,11 @@ let paint = 'bottle';
 function setPaint(k) { const [o, i, w, t] = PAINTS[paint = k]; root.setProperty('--out', o); root.setProperty('--in', i); root.setProperty('--wood', w); root.setProperty('--on', t); document.querySelector('meta[name=theme-color]').content = o; document.querySelectorAll('[data-paint]').forEach(b => { const on = b.dataset.paint === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 [$('pots'), $('street')].forEach(box => Object.entries(PAINTS).forEach(([k, [o, i, , t]]) => { const b = make('button', { innerHTML: box.id === 'street' ? '<i></i>' : '' }); b.dataset.paint = k; b.setAttribute('aria-label', k); b.style.cssText = `--o:${o};--i:${i};--t:${t}`; b.onclick = () => setPaint(k); box.append(b); }));
 
-// ---------- the real app, loaded only when somebody knocks. app/index.html is a copy of Closet filled with this page's clothes ----------
-$('screen').querySelector('button').onclick = e => { const b = e.currentTarget, f = make('iframe', { src: 'app/index.html', title: 'Closet' }); document.querySelector('.phone').classList.remove('nap'); b.disabled = true; f.onload = () => setTimeout(() => { b.style.opacity = 0; setTimeout(() => b.remove(), 400); }, 150); $('screen').prepend(f); };
+// ---------- the real app, loaded only when somebody knocks. app/index.html is a copy of Polilla filled with this page's clothes ----------
+$('screen').querySelector('button').onclick = e => { const b = e.currentTarget, f = make('iframe', { src: 'app/index.html', title: 'Polilla' }); document.querySelector('.phone').classList.remove('nap'); b.disabled = true; f.onload = () => setTimeout(() => { b.style.opacity = 0; setTimeout(() => b.remove(), 400); }, 150); $('screen').prepend(f); };
 
 // ---------- start ----------
+document.querySelectorAll('.dot').forEach(d => d.append($('moth-art').content.cloneNode(true)));      // the moth on the i
 setPaint(paint); rail.start(); mirror.draw(); line.draw(); mothy.start(); night.start();
 if (CALM) $('doors').remove(); else setTimeout(() => { $('doors').className = 'open'; setTimeout(() => rail.list.forEach(h => h.push(1.6 + Math.random() * 1.8)), 380); setTimeout(() => $('doors').remove(), 1600); }, KNOBS.doorWait);
 let lastW = innerWidth, later; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(later); later = setTimeout(() => { rail.fit(); mirror.draw(); line.draw(); mothy.fit(); night.fit(); wake(); }, 150); });
