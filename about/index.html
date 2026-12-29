@@ -230,7 +230,7 @@ footer a{text-underline-offset:4px;padding:8px 0;margin:-8px 0}
       </div>
       <p id="cut-said" role="status" style="margin-top:20px;min-height:1.5em"></p>
     </div>
-    <div class="print" id="print"><canvas class="cutout" hidden></canvas><img class="shot" src="floor.jpg" alt="A cream polo lying on a wooden floor"><span class="edge"></span></div>
+    <div class="print" id="print"><canvas class="cutout" hidden></canvas><img class="shot" src="floor.jpg" alt="A striped rugby shirt lying on a wooden floor"><span class="edge"></span></div>
   </div>
 </section>
 
@@ -316,7 +316,7 @@ footer a{text-underline-offset:4px;padding:8px 0;margin:-8px 0}
 <script>
 // ============================================================
 // 3. EASY THINGS TO CHANGE
-// Clothes are named after their picture: 'floral' is pieces/hung-floral.webp
+// Clothes are named after their picture: 'rugby' is pieces/hung-rugby.webp
 // ============================================================
 const KNOBS = {
   app: '../',              // where every "Open Closet" button goes
@@ -334,56 +334,79 @@ const PAINTS = {           // [doors, inside, wood, words on the doors], the sam
   cobalt: ['#2F4FA8', '#DCE3EA', '#CDA878', '#F2F5FF'],
   sky:    ['#B9C6CE', '#DDE3E6', '#C8A57C', '#2B2420'],
 };
-const RAIL = ['plum', 'fleece', 'zippolo', 'stripe', 'floral', 'widerib', 'greypolo', 'mustard', 'burgundy', 'plaid', 'superette', 'fuzzy', 'stone', 'ombre', 'ribpolo', 'merino'];
-const MIRROR = { hat: ['redcap', 'pcap', 'creamcap', 'bogey'], top: ['zippolo', 'floral', 'stripe', 'greypolo', 'widerib', 'burgundy', 'plum', 'ribpolo', 'fuzzy'], bottom: ['brown', 'tan', 'black', 'grey', 'mustard', 'stone'], shoes: ['loafers', 'converse'] };
+const RAIL = ['browntee', 'balloon', 'leather', 'bluejean', 'rugby', 'leopard', 'greenplaid', 'blossom', 'lime', 'greyjean', 'teal', 'olivejean', 'diesel', 'greenshort', 'bubble', 'sandshort', 'puffer', 'greytee', 'greenrugby', 'whitetee', 'tech', 'blackshirt', 'shell'];
+const MIRROR = { hat: ['camo', 'laurel', 'sailing', 'rosebeanie', 'tourney'], top: ['leather', 'rugby', 'lime', 'bubble', 'teal', 'greenplaid', 'tech', 'puffer', 'shell', 'diesel', 'greytee', 'blackshirt', 'whitetee', 'browntee', 'greenrugby'], bottom: ['balloon', 'bluejean', 'leopard', 'olivejean', 'greyjean', 'blossom', 'sandshort', 'greenshort'], shoes: ['mexico', 'xt6', 'silver', 'chelsea', 'omni', 'p6000', 'tiger', 'xt4', 'clog'] };
 const WEEK = {
-  Monday: ['greypolo', 'black', 'loafers'], Tuesday: ['fuzzy', 'tan', 'converse', 'pcap'], Wednesday: ['burgundy', 'stone', 'loafers'], Thursday: ['floral', 'tan', 'loafers'],
-  Friday: ['zippolo', 'brown', 'loafers'], Saturday: ['plum', 'mustard', 'converse', 'creamcap'], Sunday: ['widerib', 'grey', 'converse'],
+  Monday: ['greenplaid', 'olivejean', 'p6000', 'tourney'], Tuesday: ['lime', 'greyjean', 'xt6', 'rosebeanie'], Wednesday: ['whitetee', 'blossom', 'omni', 'laurel'], Thursday: ['rugby', 'bluejean', 'xt4'],
+  Friday: ['leather', 'balloon', 'chelsea', 'camo'], Saturday: ['diesel', 'sandshort', 'silver', 'sailing'], Sunday: ['tech', 'leopard', 'mexico'],
 };
-const MOTH = { stripe: 6, ribpolo: 3, plaid: 14, ombre: 2, fleece: 0 };       // the moth's rail: how often each was worn
+const MOTH = { leather: 6, lime: 3, rugby: 14, greenplaid: 2, bubble: 0 };       // the moth's rail: how often each was worn
 
 // Sizes in cm, measured in the app, so everything stays true to life
 const SIZE = {
   hung: {
-    floral: {"w": 63.8, "h": 86.8, "x": 0.459, "name": "Floral Knit Shirt", "color": "#3F5F9E"},
-    zippolo: {"w": 62.2, "h": 81.9, "x": 0.469, "name": "Cream Zip Polo", "color": "#E4DCC8"},
-    plum: {"w": 53, "h": 82.1, "x": 0.527, "name": "Calvin Klein Tee", "color": "#5E2530"},
-    greypolo: {"w": 58.4, "h": 82.4, "x": 0.402, "name": "Grey Knit Polo", "color": "#8B8A86"},
-    fleece: {"w": 56.9, "h": 87.3, "x": 0.468, "name": "Free Nature Fleece", "color": "#B5562F"},
-    stripe: {"w": 53.8, "h": 88.9, "x": 0.466, "name": "Striped Knit Polo", "color": "#2A3550"},
-    ribpolo: {"w": 56.9, "h": 93.8, "x": 0.537, "name": "Ribbed Olive Polo", "color": "#6E6A3E"},
-    widerib: {"w": 56.4, "h": 91.9, "x": 0.44, "name": "Green Wide Rib Sweater", "color": "#1F3B38"},
-    plaid: {"w": 61.6, "h": 93.4, "x": 0.42, "name": "Hooded Plaid Jacket", "color": "#5C6360"},
-    burgundy: {"w": 46.8, "h": 92.3, "x": 0.492, "name": "Burgundy Knit Polo", "color": "#5E2530"},
-    superette: {"w": 55.1, "h": 90.4, "x": 0.525, "name": "Superette Hoodie", "color": "#8B8A86"},
-    fuzzy: {"w": 57.6, "h": 95, "x": 0.515, "name": "Fuzzy Striped Sweater", "color": "#8B8A86"},
-    ombre: {"w": 53.5, "h": 92.7, "x": 0.557, "name": "Faded Zip Hoodie", "color": "#C3C8D0"},
-    merino: {"w": 54.8, "h": 89.9, "x": 0.479, "name": "Mark Law Merino Sweater", "color": "#1F3B38"},
-    mustard: {"w": 61.7, "h": 110.1, "x": 0.45, "name": "Adidas Mustard Pants", "color": "#D4A63A"},
-    stone: {"w": 67.5, "h": 117.1, "x": 0.493, "name": "Stone Jeans", "color": "#D9C7A7"}
+    rugby: {"w": 64.3, "h": 86.6, "x": 0.505, "name": "Striped Rugby", "color": "#4A2F63"},
+    greenrugby: {"w": 63.5, "h": 86.6, "x": 0.502, "name": "Green Rugby", "color": "#123F31"},
+    leather: {"w": 63.8, "h": 78.5, "x": 0.5, "name": "Leather Jacket", "color": "#3B2628"},
+    blackshirt: {"w": 71.9, "h": 81.5, "x": 0.502, "name": "Black Camp Shirt", "color": "#232323"},
+    whitetee: {"w": 63.2, "h": 84.6, "x": 0.5, "name": "White Tee", "color": "#F0F0F3"},
+    browntee: {"w": 63.2, "h": 84.6, "x": 0.508, "name": "Brown Tee", "color": "#4B382C"},
+    bluejean: {"w": 62.7, "h": 117.1, "x": 0.499, "name": "Blue Piped Jeans", "color": "#34557A"},
+    olivejean: {"w": 62.7, "h": 117.1, "x": 0.499, "name": "Olive Piped Jeans", "color": "#6E6B48"},
+    greyjean: {"w": 62.8, "h": 117.1, "x": 0.499, "name": "Grey Piped Jeans", "color": "#6F7073"},
+    leopard: {"w": 60.9, "h": 120.1, "x": 0.507, "name": "Leopard Cargos", "color": "#3C6A6B"},
+    greenshort: {"w": 58.2, "h": 57.1, "x": 0.497, "name": "Green Track Shorts", "color": "#6B7F4C"},
+    blossom: {"w": 61.6, "h": 73.1, "x": 0.515, "name": "Blossom Jorts", "color": "#7E3B4F"},
+    sandshort: {"w": 59.8, "h": 71.1, "x": 0.515, "name": "Sand Jorts", "color": "#8C8079"},
+    balloon: {"w": 69.4, "h": 116.1, "x": 0.497, "name": "Black Balloon Jeans", "color": "#2B2B2D"},
+    puffer: {"w": 58, "h": 81.6, "x": 0.5, "name": "Black Puffer", "color": "#2E2E2E"},
+    shell: {"w": 58.8, "h": 96.7, "x": 0.5, "name": "Brown Shell Jacket", "color": "#4A3E33"},
+    teal: {"w": 69.2, "h": 90.3, "x": 0.5, "name": "Teal Zip Hoodie", "color": "#3F7F74"},
+    tech: {"w": 68.4, "h": 96.2, "x": 0.5, "name": "Olive Storm Shell", "color": "#4A4A2C"},
+    lime: {"w": 66.9, "h": 75.7, "x": 0.49, "name": "Lime Zip Knit", "color": "#8DB82F"},
+    greenplaid: {"w": 67.1, "h": 78.5, "x": 0.502, "name": "Green Plaid Jacket", "color": "#66734F"},
+    bubble: {"w": 66.5, "h": 78.5, "x": 0.475, "name": "Bubble Work Jacket", "color": "#2F6B57"},
+    diesel: {"w": 54.8, "h": 70.7, "x": 0.5, "name": "Washed Rib Tee", "color": "#6F8283"},
+    greytee: {"w": 64, "h": 65.8, "x": 0.485, "name": "Grey Logo Tee", "color": "#969899"}
   },
   flat: {
-    floral: {"w": 63.8, "h": 74, "x": 0.459, "name": "Floral Knit Shirt", "color": "#3F5F9E", "cat": "Tops"},
-    zippolo: {"w": 62.2, "h": 72, "x": 0.469, "name": "Cream Zip Polo", "color": "#E4DCC8", "cat": "Knits"},
-    greypolo: {"w": 58.4, "h": 72, "x": 0.402, "name": "Grey Knit Polo", "color": "#8B8A86", "cat": "Knits"},
-    stripe: {"w": 53.8, "h": 77, "x": 0.466, "name": "Striped Knit Polo", "color": "#2A3550", "cat": "Knits"},
-    ribpolo: {"w": 56.9, "h": 84, "x": 0.537, "name": "Ribbed Olive Polo", "color": "#6E6A3E", "cat": "Knits"},
-    widerib: {"w": 56.4, "h": 80, "x": 0.44, "name": "Green Wide Rib Sweater", "color": "#1F3B38", "cat": "Knits"},
-    burgundy: {"w": 46.8, "h": 80, "x": 0.492, "name": "Burgundy Knit Polo", "color": "#5E2530", "cat": "Knits"},
-    plum: {"w": 53, "h": 71, "x": 0.527, "name": "Calvin Klein Tee", "color": "#5E2530", "cat": "Tops"},
-    fuzzy: {"w": 57.6, "h": 83, "x": 0.515, "name": "Fuzzy Striped Sweater", "color": "#8B8A86", "cat": "Knits"},
-    tan: {"w": 74.1, "h": 104, "x": 0.505, "name": "Tan Jeans", "color": "#AD9C80", "cat": "Bottoms"},
-    grey: {"w": 64.6, "h": 102, "x": 0.503, "name": "Hollister Baggy Jeans", "color": "#5C6360", "cat": "Bottoms"},
-    black: {"w": 74.8, "h": 103, "x": 0.497, "name": "Black Diamond Pants", "color": "#1F1F22", "cat": "Bottoms"},
-    mustard: {"w": 61.7, "h": 97, "x": 0.45, "name": "Adidas Mustard Pants", "color": "#D4A63A", "cat": "Bottoms"},
-    brown: {"w": 67.6, "h": 102, "x": 0.447, "name": "Brown Work Pants", "color": "#5A4232", "cat": "Bottoms"},
-    stone: {"w": 67.5, "h": 104, "x": 0.494, "name": "Stone Jeans", "color": "#D9C7A7", "cat": "Bottoms"},
-    redcap: {"w": 20.7, "h": 20.5, "x": 0.5, "name": "Brixton Dragway Cap", "color": "#A5121A", "cat": "Hats"},
-    pcap: {"w": 20, "h": 21.5, "x": 0.5, "name": "Navy P Cap", "color": "#2A3550", "cat": "Hats"},
-    creamcap: {"w": 19.7, "h": 23, "x": 0.5, "name": "Country Liberty Cap", "color": "#E4DCC8", "cat": "Hats"},
-    bogey: {"w": 20.7, "h": 21.5, "x": 0.5, "name": "Bogey Boys Cap", "color": "#6E6A3E", "cat": "Hats"},
-    converse: {"w": 24, "h": 18.9, "x": 0.5, "name": "Converse Low Tops", "color": "#F7F5F0", "cat": "Shoes"},
-    loafers: {"w": 23, "h": 16, "x": 0.5, "name": "Brown Penny Loafers", "color": "#5A4232", "cat": "Shoes"}
+    rugby: {"w": 64.3, "h": 76, "x": 0.505, "name": "Striped Rugby", "color": "#4A2F63", "cat": "Tops"},
+    greenrugby: {"w": 63.5, "h": 76, "x": 0.502, "name": "Green Rugby", "color": "#123F31", "cat": "Tops"},
+    leather: {"w": 63.8, "h": 68, "x": 0.5, "name": "Leather Jacket", "color": "#3B2628", "cat": "Tops"},
+    blackshirt: {"w": 71.9, "h": 71, "x": 0.502, "name": "Black Camp Shirt", "color": "#232323", "cat": "Tops"},
+    whitetee: {"w": 63.2, "h": 74, "x": 0.5, "name": "White Tee", "color": "#F0F0F3", "cat": "Tops"},
+    browntee: {"w": 63.2, "h": 74, "x": 0.508, "name": "Brown Tee", "color": "#4B382C", "cat": "Tops"},
+    bluejean: {"w": 62.7, "h": 104, "x": 0.499, "name": "Blue Piped Jeans", "color": "#34557A", "cat": "Bottoms"},
+    olivejean: {"w": 62.7, "h": 104, "x": 0.499, "name": "Olive Piped Jeans", "color": "#6E6B48", "cat": "Bottoms"},
+    greyjean: {"w": 62.8, "h": 104, "x": 0.499, "name": "Grey Piped Jeans", "color": "#6F7073", "cat": "Bottoms"},
+    leopard: {"w": 60.9, "h": 107, "x": 0.507, "name": "Leopard Cargos", "color": "#3C6A6B", "cat": "Bottoms"},
+    greenshort: {"w": 58.2, "h": 44, "x": 0.497, "name": "Green Track Shorts", "color": "#6B7F4C", "cat": "Bottoms"},
+    blossom: {"w": 61.6, "h": 60, "x": 0.515, "name": "Blossom Jorts", "color": "#7E3B4F", "cat": "Bottoms"},
+    sandshort: {"w": 59.8, "h": 58, "x": 0.515, "name": "Sand Jorts", "color": "#8C8079", "cat": "Bottoms"},
+    camo: {"w": 22.1, "h": 23, "x": 0.5, "name": "Camo Zip Beanie", "color": "#C9C6A4", "cat": "Hats"},
+    rosebeanie: {"w": 22.6, "h": 23, "x": 0.5, "name": "Rose Zip Beanie", "color": "#4B4650", "cat": "Hats"},
+    balloon: {"w": 69.4, "h": 103, "x": 0.497, "name": "Black Balloon Jeans", "color": "#2B2B2D", "cat": "Bottoms"},
+    chelsea: {"w": 32.9, "h": 20.9, "x": 0.5, "name": "Brown Chelsea Boots", "color": "#3A2418", "cat": "Shoes"},
+    mexico: {"w": 33.1, "h": 13.8, "x": 0.5, "name": "Cream Mexico 66", "color": "#E6D9C3", "cat": "Shoes"},
+    tiger: {"w": 33, "h": 13.7, "x": 0.5, "name": "Yellow Mexico 66", "color": "#F0B41C", "cat": "Shoes"},
+    laurel: {"w": 23.6, "h": 16.1, "x": 0.5, "name": "Navy Laurel Cap", "color": "#2F2C48", "cat": "Hats"},
+    tourney: {"w": 23.5, "h": 21.9, "x": 0.5, "name": "Grid Tournament Cap", "color": "#3E4758", "cat": "Hats"},
+    sailing: {"w": 23.5, "h": 18.6, "x": 0.5, "name": "Sailing Venues Cap", "color": "#2C3036", "cat": "Hats"},
+    puffer: {"w": 58, "h": 74, "x": 0.5, "name": "Black Puffer", "color": "#2E2E2E", "cat": "Tops"},
+    shell: {"w": 58.8, "h": 88, "x": 0.5, "name": "Brown Shell Jacket", "color": "#4A3E33", "cat": "Tops", "hood": true},
+    teal: {"w": 69.2, "h": 82, "x": 0.5, "name": "Teal Zip Hoodie", "color": "#3F7F74", "cat": "Tops", "hood": true},
+    tech: {"w": 68.4, "h": 88, "x": 0.5, "name": "Olive Storm Shell", "color": "#4A4A2C", "cat": "Tops", "hood": true},
+    lime: {"w": 66.9, "h": 68, "x": 0.49, "name": "Lime Zip Knit", "color": "#8DB82F", "cat": "Knits"},
+    greenplaid: {"w": 67.1, "h": 68, "x": 0.502, "name": "Green Plaid Jacket", "color": "#66734F", "cat": "Tops"},
+    bubble: {"w": 66.5, "h": 68, "x": 0.475, "name": "Bubble Work Jacket", "color": "#2F6B57", "cat": "Tops"},
+    diesel: {"w": 54.8, "h": 61, "x": 0.5, "name": "Washed Rib Tee", "color": "#6F8283", "cat": "Tops"},
+    greytee: {"w": 64, "h": 57, "x": 0.485, "name": "Grey Logo Tee", "color": "#969899", "cat": "Tops"},
+    xt6: {"w": 34, "h": 15.4, "x": 0.5, "name": "Grey Salomon XT-6", "color": "#4A4D57", "cat": "Shoes"},
+    silver: {"w": 33.9, "h": 16.9, "x": 0.5, "name": "Silver Adidas Runners", "color": "#B4B8BC", "cat": "Shoes"},
+    omni: {"w": 34.1, "h": 14.5, "x": 0.5, "name": "Burgundy Saucony Omni 9", "color": "#4F2E35", "cat": "Shoes"},
+    p6000: {"w": 33.9, "h": 14.4, "x": 0.5, "name": "Sage Nike P-6000", "color": "#B9B7A2", "cat": "Shoes"},
+    xt4: {"w": 34, "h": 17.1, "x": 0.5, "name": "Plum Salomon XT-4", "color": "#53304A", "cat": "Shoes"},
+    clog: {"w": 34, "h": 10.7, "x": 0.5, "name": "Black Leather Clogs", "color": "#2A2725", "cat": "Shoes"}
   }
 };
 
@@ -501,20 +524,21 @@ $('own').onchange = async e => { const f = e.target.files[0]; e.target.value = '
 // ---------- an outfit, stacked the way you'd wear it ----------
 function stack(ids, H, W) {                                      // where each piece goes, in px
   const z = {}; ids.forEach(n => { const p = SIZE.flat[n]; z[{ Hats: 'hat', Bottoms: 'bottom', Shoes: 'shoes' }[p.cat] || 'top'] = { n, ...p }; });
-  const hat = z.hat ? z.hat.h + 1.5 : 0, tuck = 27, tall = hat + z.top.h - tuck + z.bottom.h + 6, s = Math.min(H / tall, W / Math.max(...Object.values(z).map(p => p.w))), o = [];
+  const hat = z.hat ? z.hat.h + 1.5 : 0, tuck = 27, tall = hat + z.top.h - tuck + Math.max(z.bottom.h, 84) + 6, s = Math.min(H / tall, W / Math.max(...Object.values(z).map(p => p.w))), o = [];
   const put = (p, y, zi) => p && o.push({ n: p.n, x: -p.x * p.w * s, y: y * s, w: p.w * s, h: p.h * s, z: zi }); put(z.bottom, hat + z.top.h - tuck, 1); put(z.shoes, tall - z.shoes.h, 2); put(z.top, hat, 3); put(z.hat, 0, 4); return { o, tall: tall * s };
 }
 
 // ---------- the mirror ----------
 const hsl = hex => { const v = parseInt(hex.slice(1), 16), [r, g, b] = [v >> 16 & 255, v >> 8 & 255, v & 255].map(n => n / 255), a = Math.max(r, g, b), i = Math.min(r, g, b), l = (a + i) / 2, d = a - i; if (!d) return [0, 0, l]; return [(a === r ? ((g - b) / d + 6) % 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60, d / (1 - Math.abs(2 * l - 1)), l]; };
 const suits = (a, b) => { const [h1, s1, l1] = hsl(a), [h2, s2, l2] = hsl(b), v = Math.min(.5, Math.abs(l1 - l2)) * .8; if (s1 < .22 || s2 < .22 || l1 < .14 || l2 < .14) return v + .7; let d = Math.abs(h1 - h2); d = Math.min(d, 360 - d); return v + (d < 28 ? .55 : d < 60 ? .35 : d > 150 ? .45 : .05); };
-const mirror = { on: { hat: 'redcap', top: 'zippolo', bottom: 'brown', shoes: 'loafers' }, held: {}, els: {},
-  draw(changed = [], dir = 1) { const box = $('glass'), W = box.clientWidth, H = box.clientHeight, { o, tall } = stack(Object.values(this.on), H * .90, W * .93), top = H * .965 - tall;
-    Object.entries(this.on).forEach(([k, n], q) => { const p = o.find(v => v.n === n), old = this.els[k]; let el = old;
+const mirror = { on: { hat: 'camo', top: 'leather', bottom: 'balloon', shoes: 'mexico' }, held: {}, els: {},
+  draw(changed = [], dir = 1) { const box = $('glass'), W = box.clientWidth, H = box.clientHeight, hood = SIZE.flat[this.on.top].hood, wear = Object.entries(this.on).filter(([k]) => k !== 'hat' || !hood), { o, tall } = stack(wear.map(([, n]) => n), H * .90, W * .93), top = H * .965 - tall;
+    if (hood && this.els.hat) { this.els.hat.remove(); delete this.els.hat; }      // a hood goes without a hat
+    wear.forEach(([k, n], q) => { const p = o.find(v => v.n === n), old = this.els[k]; let el = old;
       if (!old || changed.includes(k)) { el = make('button', { className: 'worn' }, pic('flat', n)); el.setAttribute('aria-label', SIZE.flat[n].name); el.onclick = () => { this.held[k] = !this.held[k]; el.classList.toggle('held', this.held[k]); el.setAttribute('aria-pressed', !!this.held[k]); }; box.append(el); this.els[k] = el;
         if (old && !CALM) { old.style.pointerEvents = 'none'; old.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * W * .8}px) rotate(${dir * 9}deg)`, opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished.then(() => old.remove()); el.animate([{ transform: `translateX(${dir * W * .8}px) rotate(${-dir * 9}deg)`, opacity: 0 }, { transform: 'rotate(3deg)', opacity: 1, offset: .62 }, { transform: 'rotate(-1.5deg)', offset: .82 }, { transform: 'none' }], { duration: 760, delay: q * 60, easing: 'ease-out', fill: 'backwards' }); } else if (old) old.remove(); }
       Object.assign(el.style, { left: W / 2 + p.x + 'px', top: top + p.y + 'px', width: p.w + 'px', height: p.h + 'px', zIndex: p.z }); }); },
-  shuffle() { let best = null, score = -9; const free = Object.keys(MIRROR).filter(k => !this.held[k]); for (let t = 0; t < 24; t++) { const pick = { ...this.on }; free.forEach(k => { const l = MIRROR[k].filter(n => n !== this.on[k]); if (l.length) pick[k] = l[Math.floor(Math.random() * l.length)]; }); const c = Object.values(pick).map(n => SIZE.flat[n].color); let v = Math.random() * 1.2; c.forEach((a, i) => c.slice(i + 1).forEach(b => { v += suits(a, b) * .6; })); if (v > score) { score = v; best = pick; } } this.on = best; this.dir = -(this.dir || 1); this.draw(free, this.dir); } };
+  shuffle() { let best = null, score = -9; const free = Object.keys(MIRROR).filter(k => !this.held[k]); for (let t = 0; t < 24; t++) { const pick = { ...this.on }; free.forEach(k => { const l = MIRROR[k].filter(n => n !== this.on[k] && !(k === 'top' && this.held.hat && SIZE.flat[n].hood)); if (l.length) pick[k] = l[Math.floor(Math.random() * l.length)]; }); const c = Object.values(pick).map(n => SIZE.flat[n].color); let v = Math.random() * 1.2; c.forEach((a, i) => c.slice(i + 1).forEach(b => { v += suits(a, b) * .6; })); if (v > score) { score = v; best = pick; } } this.on = best; this.dir = -(this.dir || 1); this.draw(free, this.dir); } };
 $('shuffle').onclick = () => mirror.shuffle();
 
 // ---------- the washing line ----------
@@ -547,7 +571,7 @@ const mothy = { box: $('bar'), list: [], n: { ...MOTH },
 
 // ---------- lights out ----------
 const night = { box: $('dark-bar'), list: [], x: null, y: null, hand: 0,
-  start() { this.list = ['ribpolo', 'fleece', 'floral', 'mustard', 'stripe', 'plaid', 'zippolo', 'plum'].map(n => new Hung(n, this.box)); this.list.forEach((h, i) => { h.turn = h.turnWant = 0; h.el.style.zIndex = i % 3; }); this.moth = new Moth(this.box); this.fit(); seen(this.box, this); const end = $('end'), at = e => { const r = end.getBoundingClientRect(); this.tx = e.clientX - r.left; this.ty = e.clientY - r.top; this.hand = performance.now() + 4000; }; end.addEventListener('pointermove', at); end.addEventListener('pointerdown', at); },
+  start() { this.list = ['bubble', 'greyjean', 'rugby', 'teal', 'leopard', 'lime', 'blossom', 'greenplaid'].map(n => new Hung(n, this.box)); this.list.forEach((h, i) => { h.turn = h.turnWant = 0; h.el.style.zIndex = i % 3; }); this.moth = new Moth(this.box); this.fit(); seen(this.box, this); const end = $('end'), at = e => { const r = end.getBoundingClientRect(); this.tx = e.clientX - r.left; this.ty = e.clientY - r.top; this.hand = performance.now() + 4000; }; end.addEventListener('pointermove', at); end.addEventListener('pointerdown', at); },
   fit() { const W = this.box.clientWidth, H = this.box.clientHeight, s = Math.min(H / 112, 6.2), step = Math.max(W / 7.4, 40 * s); this.list.forEach((h, i) => { h.size(s); h.want = h.x = W / 2 + (i - 3.5) * step; }); },
   tick(dt, now) { const e = $('end'), W = e.clientWidth, H = e.clientHeight, t = now / 1000; if (now > this.hand) { this.tx = W * (.5 + .34 * Math.sin(t * .42)); this.ty = H * (.34 + .13 * Math.sin(t * .73)); } if (CALM) { this.tx = W / 2; this.ty = H * .36; } if (this.x === null) { this.x = this.tx; this.y = this.ty; } const q = 1 - Math.pow(.86, dt); this.x += (this.tx - this.x) * q; this.y += (this.ty - this.y) * q; const T = e.querySelector('.torch').style; T.setProperty('--x', this.x + 'px'); T.setProperty('--y', this.y + 'px'); T.setProperty('--r', Math.min(KNOBS.torch, W * .42) + 'px');
     this.list.forEach(h => h.tick(dt, 20)); this.moth.tick(dt, this.x + Math.cos(t * 2.1) * 70, this.y - this.box.offsetTop + Math.sin(t * 2.9) * 46, true); } };
@@ -557,8 +581,8 @@ let paint = 'bottle';
 function setPaint(k) { const [o, i, w, t] = PAINTS[paint = k]; root.setProperty('--out', o); root.setProperty('--in', i); root.setProperty('--wood', w); root.setProperty('--on', t); document.querySelector('meta[name=theme-color]').content = o; document.querySelectorAll('[data-paint]').forEach(b => { const on = b.dataset.paint === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 [$('pots'), $('street')].forEach(box => Object.entries(PAINTS).forEach(([k, [o, i, , t]]) => { const b = make('button', { innerHTML: box.id === 'street' ? '<i></i>' : '' }); b.dataset.paint = k; b.setAttribute('aria-label', k); b.style.cssText = `--o:${o};--i:${i};--t:${t}`; b.onclick = () => setPaint(k); box.append(b); }));
 
-// ---------- the real app, loaded only when somebody knocks ----------
-$('screen').querySelector('button').onclick = e => { const b = e.currentTarget, f = make('iframe', { src: KNOBS.app + 'index.html', title: 'Closet' }); document.querySelector('.phone').classList.remove('nap'); b.disabled = true; f.onload = () => setTimeout(() => { b.style.opacity = 0; setTimeout(() => b.remove(), 400); }, 150); $('screen').prepend(f); };
+// ---------- the real app, loaded only when somebody knocks. app/index.html is a copy of Closet filled with this page's clothes ----------
+$('screen').querySelector('button').onclick = e => { const b = e.currentTarget, f = make('iframe', { src: 'app/index.html', title: 'Closet' }); document.querySelector('.phone').classList.remove('nap'); b.disabled = true; f.onload = () => setTimeout(() => { b.style.opacity = 0; setTimeout(() => b.remove(), 400); }, 150); $('screen').prepend(f); };
 
 // ---------- start ----------
 setPaint(paint); rail.start(); mirror.draw(); line.draw(); mothy.start(); night.start();

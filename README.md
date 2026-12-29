@@ -15,3 +15,5 @@ Open `index.html` in a browser. No install, no account, works offline. Everythin
 - **⋯** has the paint colours, the movement slider, the moth, backups and an empty closet to start your own.
 
 The page about the app is `about/index.html`, live at heycristobal.com/fashion-rack/about/. Its words are plain HTML, and the easy things to change (`KNOBS`, `PAINTS`, `RAIL`, `WEEK`) are at the top of its script.
+
+The app inside the phone on that page is `about/app/index.html`, a copy of this app filled with the page's own clothes. It saves under its own name in the browser, so it never touches a real closet.
