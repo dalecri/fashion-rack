@@ -35,11 +35,17 @@
    ============================================================ */
 :root{
   --paint:#294F40; --out:#2C5545; --in:#DDD9C6; --on:#F4EEDF; --wood:#C89F70;      /* set by the paint you pick */
-  --ink:#2B2420; --soft:#5E5046; --paper:#EFE7DB; --line:rgba(43,36,32,.28);
-  --pill:rgba(255,246,236,.93);                                                  /* the cream pill bars, same as your home page */
+  --wood-hi:#EFDCC0; --wood-lo:#7A5D3C; --metal:#C6A566; --metal-hi:#F3E6C6; --metal-lo:#7B6438;      /* worked out from the wood and KNOBS.metal */
+  --ink:#2B2420; --soft:#5E5046; --cream:#F4EDE0; --paper:#E9E0D0;                /* words, quieter words, buttons, menus and sheets */
+  /* The buttons. All of them are painted wood: one height, one roundness, one cream.
+     The light comes from the top right, the same side as in the wardrobe. --lift is KNOBS.buttonDepth. */
+  --tall:48px; --lift:1;
+  --edge:inset -1px 1px 0 rgba(255,255,255,.8), inset 1px -2px 1px rgba(92,62,28,.2);
+  --drop:calc(-1px * var(--lift)) calc(2px * var(--lift)) calc(2px * var(--lift)) rgba(20,14,8,.24), calc(-4px * var(--lift)) calc(7px * var(--lift)) calc(12px * var(--lift)) rgba(20,14,8,.24);
+  --carved:inset -1px 2px 3px rgba(0,0,0,.34), inset 1px -1px 0 rgba(255,255,255,.2);      /* the chosen one: cut into the wood and painted */
   --top:60px; --bottom:118px; --post:11px; --drawer:220px; --time:1.5s;
   --font:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --under:12px; --round:0px;
+  --under:12px; --round:38px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--paint);color:var(--ink);color-scheme:light}
@@ -58,39 +64,52 @@ canvas{display:block}
 #rooms{position:absolute;inset:0}
 .room{transition:opacity .5s ease,filter .5s ease;opacity:0}
 .is-rail #roomRail,.is-outfit #roomOutfit,.is-diary #roomDiary{opacity:1}
-.is-detail .room{filter:blur(7px)}
+.is-detail .room{filter:blur(4px) brightness(.95)}
 #cloth{pointer-events:none}
 
-/* --- pill bars: one cream bar, plain words inside, the chosen one in bold --- */
-.pill{display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:999px;background:var(--pill);max-width:100%;color:var(--ink)}
-.pill button,.pill label{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 14px;border-radius:999px;font:400 14px/1 var(--font);color:var(--soft);text-transform:lowercase;white-space:nowrap;flex:none;cursor:pointer;transition:color .2s}
-.pill .on,.pill .main{color:var(--ink);font-weight:600}
-.pill .ic{width:46px;padding:0}
+/* --- buttons. A .pill is one piece of painted wood with one or more buttons on it.
+       .on = chosen (filled with the wardrobe's colour), .main = the bold one, .ic = a picture, .round = a single circle --- */
+.pill{display:inline-flex;align-items:center;position:relative;isolation:isolate;height:var(--tall);padding:0 5px;border-radius:99px;background:var(--cream);box-shadow:var(--edge),var(--drop);max-width:100%;color:var(--ink)}
+.pill button,.pill label{position:relative;display:inline-flex;align-items:center;justify-content:center;height:var(--tall);padding:0 14px;border-radius:99px;font:400 14px/1 var(--font);color:var(--soft);text-transform:lowercase;white-space:nowrap;flex:none;cursor:pointer;transition:color .2s}
+.pill button::before,.thirds::before{content:"";position:absolute;z-index:-1;inset:5px 0;border-radius:99px;background:var(--out);box-shadow:var(--carved);opacity:0;transition:opacity .2s}
+.pill .main{color:var(--ink);font-weight:600}
+.pill .on,.pill .done{color:var(--on);font-weight:600}
+.pill .on::before,.pill .done::before{opacity:1}
+.pill .ic{width:44px;padding:0}.pill .ic::before{inset:5px 3px}
 .pill .ic.on svg{fill:currentColor}
-.pill .done::before{content:"";width:12px;height:6px;margin:-4px 9px 0 0;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.pill .done::after{content:"";order:-1;width:11px;height:6px;margin:-4px 9px 0 0;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.round,.tools .pill{padding:0}.round .ic,.tools .pill .ic{width:var(--tall)}.round .ic::before{inset:5px}
+/* three words of the same width, with the green sliding from one to the next */
+.thirds{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.thirds::before{inset:5px auto 5px 5px;width:calc((100% - 10px) / 3);opacity:1;transform:translateX(calc(var(--at,0) * 100%));transition:transform .42s cubic-bezier(.3,1.25,.5,1)}
+.thirds button::before{display:none}
 svg{display:block}
 .pill svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.round{padding:1px}
-@media (hover:hover){.pill button:not(:disabled):hover,.pill label:hover{color:var(--ink)}}
+@media (hover:hover){.pill button:not(:disabled):not(.on):not(.done):hover,.pill label:hover{color:var(--ink)}}
+.pill{transition:transform .16s ease-out,box-shadow .16s ease-out}
+.pill:active{transform:translate(-1px,1.5px);box-shadow:var(--edge),calc(-1px * var(--lift)) calc(2px * var(--lift)) calc(3px * var(--lift)) rgba(20,14,8,.34)}
 
 /* --- top board --- */
-header{position:absolute;left:0;right:0;top:0;height:var(--top);padding:env(safe-area-inset-top) calc(var(--post) + 3px) 0;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--on);z-index:6}
+header{position:absolute;left:0;right:0;top:0;height:var(--top);padding:env(safe-area-inset-top) var(--post) 0 calc(var(--post) + 6px);display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--on);z-index:6}
 .head{min-width:0;flex:1}
 .head h1{font-weight:600;font-size:22px;line-height:1.15;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .head p{margin-top:1px;opacity:.82;min-height:1.45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .head input{display:none}
 .is-finding .head h1,.is-finding .head p{display:none}
-#findBox{width:100%}
-#find{display:block;width:100%;height:46px;border:0;border-radius:999px;background:var(--pill);color:var(--ink);padding:0 18px;font-size:16px;outline-offset:2px;-webkit-appearance:none;appearance:none}
+#findBox{position:relative;width:min(100%,440px)}.phone #findBox{width:100%}
+#findBox::before{content:"";position:absolute;left:16px;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--soft);-webkit-mask:var(--glass) center/contain no-repeat;mask:var(--glass) center/contain no-repeat;--glass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m15 15 5 5'/%3E%3C/svg%3E");pointer-events:none}
+#find{display:block;width:100%;height:var(--tall);border:0;border-radius:99px;background:var(--cream);box-shadow:inset -2px 3px 5px rgba(92,62,28,.26);color:var(--ink);padding:0 18px 0 42px;font-size:16px;outline-offset:2px;-webkit-appearance:none;appearance:none}
+#find:focus-visible{outline:2px solid var(--on)}
 .tools{display:flex;gap:8px;position:relative;flex:none}
-.menu{position:absolute;right:0;top:56px;background:var(--paper);color:var(--ink);border-radius:22px;padding:8px 6px;display:none;z-index:20;width:268px;box-shadow:0 14px 40px rgba(12,12,12,.32)}
-.menu.open{display:block}
+.menu{position:absolute;right:0;top:calc(var(--tall) + 8px);background:var(--paper);color:var(--ink);border-radius:28px;padding:10px 8px;display:none;z-index:20;width:272px;box-shadow:var(--edge),-10px 18px 40px rgba(12,10,8,.36);transform-origin:calc(100% - 22px) 0}
+.menu.open{display:block;animation:pop .26s cubic-bezier(.2,1.2,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
 #paints{display:flex;justify-content:space-between;padding:8px 10px 4px}
 .menu #paints button{width:30px;height:44px;padding:0;display:grid;place-items:center}
-#paints button::before{content:"";width:28px;height:28px;border-radius:50%;background:linear-gradient(var(--o) 62%,var(--i) 62%);box-shadow:0 0 0 1px rgba(0,0,0,.14)}
-#paints .on::before{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+#paints button::before{content:"";width:28px;height:28px;border-radius:50%;background:linear-gradient(var(--o) 62%,var(--i) 62%);box-shadow:inset -1px 1px 0 rgba(255,255,255,.4),inset 1px -1px 1px rgba(40,24,8,.3),-1px 2px 3px rgba(20,14,8,.3)}
+#paints .on::before{box-shadow:inset -1px 2px 3px rgba(0,0,0,.34),0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
 .slide{display:block;padding:8px 14px 0;color:var(--soft)}
-.menu button,.menu a{display:block;width:100%;text-align:left;height:44px;padding:0 14px;color:var(--soft);text-transform:lowercase;border-radius:12px}
+.menu button,.menu a{display:block;width:100%;text-align:left;height:44px;padding:0 14px;color:var(--soft);text-transform:lowercase;border-radius:20px}
 .menu a{line-height:44px;text-decoration:none}
 .menu{max-height:calc(100dvh - 72px - env(safe-area-inset-top));overflow-y:auto}
 @media (max-height:430px){.menu{padding-block:4px}.menu button,.menu a{height:36px;line-height:36px}}
@@ -104,34 +123,27 @@ header{position:absolute;left:0;right:0;top:0;height:var(--top);padding:env(safe
 .track{position:relative;height:100%}
 .hit{position:absolute;top:0;border-radius:6px}
 
-/* --- words painted on the frame: kinds, diary pages, mirror tools --- */
-.words{display:flex;align-items:center;min-width:0;color:var(--on)}
-.words button{height:46px;padding:0 11px;color:var(--on);opacity:.74;text-transform:lowercase;white-space:nowrap;flex:none;position:relative;transition:opacity .2s;display:inline-flex;align-items:center;justify-content:center}
-.words .on{opacity:1;font-weight:600}
-.words .on:not(.ic)::after{content:"";position:absolute;left:11px;right:11px;bottom:8px;height:2px;border-radius:1px;background:currentColor}
-.words .ic{width:46px;padding:0;opacity:1}
-.words .ic.on svg{fill:currentColor}
-.words svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.words button:disabled{opacity:.35}
-@media (hover:hover){.words button:not(:disabled):hover{opacity:1}}
-
 /* --- bottom board --- */
-.bar{position:absolute;left:0;right:0;bottom:0;height:var(--bottom);padding:0 calc(var(--post) + 3px) env(safe-area-inset-bottom);display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:16px;z-index:6;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:var(--bottom);padding:0 var(--post) env(safe-area-inset-bottom);display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:16px;z-index:6;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .is-detail .bar{opacity:0;visibility:hidden;transform:translateY(12px)}
 .dock{display:flex;gap:8px;flex:none}
+.is-detail #addBtn,.is-finding #addBtn{display:none}
 .ctx{display:none;min-width:0}
-.is-rail .ctx.rail,.is-outfit .ctx.outfit-tools,.is-diary .ctx.diary-tools{display:flex}
-.filters{overflow-x:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:18px;scrollbar-width:none;justify-content:flex-start;scroll-behavior:smooth}
+.is-rail .ctx.rail,.is-outfit .ctx.outfit-tools,.is-diary .ctx.diary-tools{display:flex;gap:8px}
+#railTools{display:flex;gap:8px;min-width:0}#filterPill{min-width:0;flex:0 1 auto}
+.filters{display:flex;min-width:0;overflow-x:auto;border-radius:99px;scrollbar-width:none;scroll-behavior:smooth}
+/* when there are more kinds than fit, the words fade out at the ends */
+.filters.more{--l:0px;--r:26px;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--l) calc(100% - var(--r)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--l) calc(100% - var(--r)),transparent)}
+.filters.more.past{--l:22px}.filters.more.end{--r:0px}
+.filters button{isolation:isolate}
 .filters::-webkit-scrollbar{display:none}
-#railTools{min-width:0}
-.outfit-tools{align-items:center;gap:6px}
 
 /* --- the light cord, and the dark --- */
-#cord{position:absolute;left:var(--cx,90%);top:calc(var(--top) - 4px);width:44px;margin-left:-22px;height:92px;z-index:3;visibility:hidden;transform-origin:50% 0}
+#cord{position:absolute;left:var(--cx,90%);top:var(--top);width:44px;margin-left:-22px;height:92px;z-index:3;visibility:hidden;transform-origin:50% 0;--long:56px}
 .is-rail:not(.is-detail) #cord{visibility:visible}
-#cord::before{content:"";position:absolute;left:21px;top:0;width:2px;height:62px;background:repeating-linear-gradient(#e9dfc9 0 3px,#b7a685 3px 5px);box-shadow:-3px 2px 3px rgba(0,0,0,.25)}
-#cord::after{content:"";position:absolute;left:15px;top:58px;width:14px;height:19px;border-radius:7px 7px 8px 8px;background:radial-gradient(circle at 35% 25%,#ffe9c4,var(--wood) 45%,#6d4a26);box-shadow:-5px 5px 6px rgba(0,0,0,.3)}
-#dark{position:absolute;left:var(--post);right:var(--post);top:var(--top);bottom:var(--bottom);z-index:2;pointer-events:none;opacity:0;transition:opacity .22s;overflow:hidden}
+#cord::before{content:"";position:absolute;left:21px;top:0;width:2px;height:var(--long);background:repeating-linear-gradient(var(--metal-hi) 0 2px,var(--metal-lo) 2px 4px);box-shadow:-3px 2px 3px rgba(40,26,8,.25)}
+#cord::after{content:"";position:absolute;left:14px;top:calc(var(--long) - 3px);width:16px;height:20px;border-radius:8px 8px 9px 9px;background:radial-gradient(circle at 66% 24%,var(--wood-hi),var(--wood) 48%,var(--wood-lo));box-shadow:-4px 6px 6px rgba(40,26,8,.3)}
+#dark{position:absolute;left:var(--post);right:var(--post);top:var(--top);bottom:var(--bottom);z-index:2;pointer-events:none;opacity:0;transition:opacity .22s;overflow:hidden;border-radius:var(--round)}
 #dark i{position:absolute;inset:calc(var(--top) * -1) calc(var(--post) * -1) calc(var(--bottom) * -1);background:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,40%),rgba(255,214,140,.10),rgba(20,14,20,.16) 45%,rgba(9,8,16,.80) 82%,rgba(7,7,14,.94))}
 .is-dark #dark{opacity:1}
 .is-dark.is-detail #dark,.is-dark.is-diary #dark{opacity:0}
@@ -151,56 +163,59 @@ header{position:absolute;left:0;right:0;top:0;height:var(--top);padding:env(safe
 .is-outfit .outfit{visibility:visible}
 .row{position:absolute;left:0;right:0;touch-action:pan-y;cursor:grab}
 .row:active{cursor:grabbing}
-.row::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:var(--pill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B2420' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.500 4h7M10 4v6l-3 4h10l-3-4V4M12 14v6'/%3E%3C/svg%3E") center/17px no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.3);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
-.row.held::after{transform:none}
-.row.hat::after,.row.shoes::after{left:calc(50% + 34px)}
+/* a pinned piece wears the same green as every other chosen thing */
+.row::before,.row::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px;border-radius:50%;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.row::before{background:var(--out);box-shadow:inset -1px 1px 0 rgba(255,255,255,.3),inset 1px -2px 1px rgba(0,0,0,.2),var(--drop)}
+.row::after{z-index:1;background:var(--on);-webkit-mask:var(--pin) center/18px no-repeat;mask:var(--pin) center/18px no-repeat;--pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.500 4h7M10 4v6l-3 4h10l-3-4V4M12 14v6'/%3E%3C/svg%3E")}
+.row.held::before,.row.held::after{transform:none}
+.row.hat::before,.row.hat::after,.row.shoes::before,.row.shoes::after{left:calc(50% + 34px)}
 .plus{position:absolute;transform:translate(-50%,-50%)}
 #fly{position:absolute;left:0;top:0;z-index:9;pointer-events:none;transform-origin:50% 50%}
 
 /* --- diary --- */
-#diary{position:absolute;left:var(--post);right:var(--post);top:var(--top);bottom:var(--bottom);overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transition:opacity .35s;padding:8px 0 4px;scrollbar-width:none;color:var(--ink)}
+#diary{position:absolute;left:var(--post);right:var(--post);top:var(--top);bottom:var(--bottom);overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transition:opacity .35s;padding:8px 0 4px;scrollbar-width:none;color:var(--ink);border-radius:var(--round)}
 #diary::-webkit-scrollbar{display:none}
 .is-diary #diary{opacity:1;visibility:visible}
 .week{position:relative;margin:0 auto}
 .rope{position:absolute;left:0;top:0;fill:none;overflow:visible}
 .dayb{position:absolute;display:flex;flex-direction:column;align-items:center;color:var(--ink)}
 .dayb b{position:absolute;top:12px;font-weight:400;font-size:13px;line-height:22px;min-width:22px;border-radius:11px;opacity:.72}
-.dayb.full b{top:auto;bottom:0;opacity:1;background:var(--pill);padding:0 4px;font-size:12px;line-height:18px;min-width:20px;z-index:1}
+.dayb.full b{top:auto;bottom:0;opacity:1;background:var(--cream);box-shadow:-1px 1px 2px rgba(40,26,8,.22);padding:0 4px;font-size:12px;line-height:18px;min-width:20px;z-index:1}
 .dayb.now b{background:var(--out);color:var(--on);opacity:1;font-weight:600}
 .dayb:disabled b{opacity:.4}
 .dayb canvas{margin-top:5px;transform-origin:50% 0;animation:peg 2.4s ease-out both}
-.dayb em{position:absolute;bottom:0;font-style:normal;font-weight:600;font-size:13px;background:var(--pill);border-radius:10px;padding:0 7px;line-height:20px;white-space:nowrap}
-@media (hover:hover){.dayb.full:hover canvas{animation:sway .9s ease-in-out}.dayb:not(.full):not(:disabled):hover b{background:var(--pill);opacity:1}}
+.dayb em{position:absolute;bottom:0;font-style:normal;font-weight:600;font-size:13px;background:var(--cream);box-shadow:-1px 1px 2px rgba(40,26,8,.22);border-radius:10px;padding:0 7px;line-height:20px;white-space:nowrap}
+@media (hover:hover){.dayb.full:hover canvas{animation:sway .9s ease-in-out}.dayb:not(.full):not(:disabled):hover b{background:var(--cream);opacity:1}}
 @keyframes peg{0%{transform:rotate(5deg)}25%{transform:rotate(-3.5deg)}50%{transform:rotate(2deg)}75%{transform:rotate(-1deg)}100%{transform:none}}
 @keyframes sway{30%{transform:rotate(4deg)}65%{transform:rotate(-3deg)}}
-.peg{position:absolute;top:-5px;left:calc(50% - 10px);width:5px;height:15px;border-radius:2px;background:linear-gradient(90deg,#f0d9b0,#b98f5c);box-shadow:-1px 2px 2px rgba(0,0,0,.3);z-index:1}
+.peg{position:absolute;top:-5px;left:calc(50% - 10px);width:5px;height:15px;border-radius:2px;background:linear-gradient(270deg,var(--wood-hi),var(--wood) 70%,var(--wood-lo));box-shadow:-1px 2px 2px rgba(40,26,8,.3);z-index:1}
 .peg+.peg{left:calc(50% + 5px)}
 .none{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.none .pill{pointer-events:auto}
 .nums{width:min(620px,100% - 40px);margin:0 auto;padding:10px 0 24px;display:grid;gap:26px}
 .nums h2{font-weight:600;font-size:17px;letter-spacing:-.03em;margin-bottom:12px}
 .nums h2 b{font-size:54px;line-height:1;letter-spacing:-.07em;margin-right:2px}
-.code{display:flex;align-items:flex-end;height:124px;border-bottom:3px solid var(--wood)}
+.code{display:flex;align-items:flex-end;gap:1px;height:124px}
 .code button{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end}
-.code button::before{content:"";width:100%;height:var(--h);background:var(--c);box-shadow:inset -1px 0 rgba(0,0,0,.18);transition:height .5s}
+.code button::before{content:"";width:100%;height:var(--h);background:var(--c);border-radius:99px;box-shadow:inset -1px 0 rgba(0,0,0,.18);transition:height .5s}
 .five{height:140px;width:100%}
 
 /* --- one piece, pulled off the rail --- */
 .detail{position:absolute;inset:0;visibility:hidden;z-index:7;pointer-events:none}
 .is-detail .detail{visibility:visible;pointer-events:auto}
-.panel{position:absolute;right:max(6vw,var(--post));top:calc((100% + var(--top) - var(--bottom)) / 2);width:min(420px,39vw);transform:translate(26px,-50%);opacity:0;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.panel{position:absolute;right:max(6vw,var(--post));top:calc((100% + var(--top) - var(--bottom)) / 2);width:min(420px,39vw);padding:26px;border-radius:34px;background:var(--paint);color:var(--on);box-shadow:inset -1px 1px 0 rgba(255,255,255,.16),inset 1px -2px 1px rgba(0,0,0,.16),-8px 14px 30px rgba(30,20,8,.3);transform:translate(26px,-50%);opacity:0;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .is-detail .panel{opacity:1;transform:translate(0,-50%);transition-delay:.1s}
 .is-detail:not(.narrow) .head{visibility:hidden}
-.d-name{font-weight:600;font-size:clamp(30px,3.6vw,54px);line-height:1.02;letter-spacing:-.06em;text-wrap:balance;margin-bottom:6px}
+.d-name{font-weight:600;font-size:clamp(28px,3.1vw,46px);line-height:1.05;letter-spacing:-.05em;text-wrap:balance;margin-bottom:6px}
 #mates{display:flex;gap:4px;margin:10px 0 0 -6px;max-width:100%}
 #mates button{width:56px;height:64px;display:grid;place-items:center}
-.d-actions{margin-top:18px}
-.d-nav{display:flex;gap:8px}
+.d-actions{margin-top:14px;align-self:stretch}.d-actions button{flex:1!important}
+.d-nav{display:flex;gap:8px;align-self:stretch;justify-content:space-between}
 .d-nav span{color:var(--soft);padding:0 2px;white-space:nowrap}
 .tag{position:absolute;left:0;top:0;width:62px;margin-left:-31px;pointer-events:none;opacity:0;transition:opacity .25s;transform-origin:50% 0}
 .is-detail .tag{opacity:1;transition-delay:.35s}
 .tag i{display:block;width:1.5px;height:44px;margin:0 auto;background:#EFE9DC;box-shadow:0 0 2px rgba(0,0,0,.5)}
 .tag span{display:block;position:relative;background:#EDE4D0;border-radius:5px;padding:17px 0 8px;text-align:center;font-weight:600;font-size:12px;line-height:1;box-shadow:0 5px 12px rgba(18,14,10,.32)}
-.tag span::before{content:"";position:absolute;left:50%;top:5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#5b5344;box-shadow:0 0 0 2px #cdbf9f}
+.tag span::before{content:"";position:absolute;left:50%;top:5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#5b5344;box-shadow:0 0 0 2px var(--metal)}
 .tag b{display:block;font-size:24px;letter-spacing:-.04em;margin-top:4px}
 /* the tag on the empty hanger */
 #firstTag{position:absolute;left:50%;top:40%;width:128px;margin-left:-64px;z-index:3;pointer-events:auto;opacity:1;transform-origin:50% 0;animation:peg 3s ease-out both}
@@ -211,57 +226,54 @@ header{position:absolute;left:0;right:0;top:0;height:var(--top);padding:env(safe
 /* --- sheets: add / edit, and the diary card --- */
 .veil{position:fixed;inset:0;background:rgba(14,12,10,.46);opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 .veil.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;top:0;right:0;bottom:0;width:min(450px,100%);background:var(--paper);color:var(--ink);z-index:31;visibility:hidden;transform:translateX(102%);transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
+.sheet{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:min(450px,100% - 28px);border-radius:34px;overflow:hidden;box-shadow:var(--edge),-12px 20px 50px rgba(12,10,8,.36);background:var(--paper);color:var(--ink);z-index:31;visibility:hidden;transform:translateX(calc(100% + 40px));transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s;display:flex;flex-direction:column}
 .sheet.open{transform:none;visibility:visible;transition-delay:0s}
-.sheet-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 8px 22px;flex:none}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px 24px;flex:none}
 .sheet h2{font-weight:600;font-size:21px;letter-spacing:-.04em}
-.sheet .pill{--pill:rgba(255,250,243,.95)}
 #sheetBody{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px;flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
 #sheetBody>*{flex:none}
-#stage{position:relative;height:min(330px,38vh);border-radius:20px;background:var(--in);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 10px 30px rgba(12,12,12,.16)}
+#stage{position:relative;height:min(330px,38vh);border-radius:28px;background:var(--in);display:grid;place-items:center;overflow:hidden;box-shadow:inset -2px 4px 8px rgba(60,40,16,.22)}
 #shot{filter:drop-shadow(-5px 9px 8px rgba(20,14,8,.34));transition:opacity .2s}
 #stage.brushing #shot{touch-action:none;cursor:crosshair;filter:none}
-.blank #shot{opacity:.5}
 .busy #shot{opacity:.35}
 #stage::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%) -60% 0/220% 100%;opacity:0;pointer-events:none}
 .busy #stage::after{opacity:1;animation:shine 1s linear infinite}
 @keyframes shine{to{background-position:160% 0}}
 .rowline{display:flex;flex-wrap:wrap;gap:8px}
 #photoPill label{color:var(--ink);font-weight:600}
-.field{width:100%;min-width:0;border:0;border-radius:999px;background:rgba(255,250,243,.95);height:48px;padding:0 18px;font-size:16px;color:var(--ink)}
+.field{width:100%;min-width:0;border:0;border-radius:99px;background:var(--cream);box-shadow:inset -1px 2px 4px rgba(92,62,28,.24);height:var(--tall);padding:0 18px;font-size:16px;color:var(--ink)}
 .field::placeholder{color:#8d7f73;opacity:1}
 .two{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px}
 .lab{display:flex;align-items:center;gap:14px;color:var(--soft);padding-left:4px}
-.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:3px 20px}
+.strip{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;margin:-2px -20px;padding:5px 20px 6px}
 .strip::-webkit-scrollbar{display:none}
-.shape{width:60px;height:66px;border-radius:16px;padding:8px;background:rgba(255,250,243,.6);flex:none}
-.shape.on{background:rgba(255,250,243,1);box-shadow:inset 0 0 0 2px var(--ink)}
+.shape{width:60px;height:66px;border-radius:22px;padding:8px;background:var(--cream);box-shadow:var(--edge),-1px 2px 3px rgba(20,14,8,.2);flex:none}
+.shape.on{background:var(--in);box-shadow:inset -1px 2px 4px rgba(60,40,16,.3),0 0 0 2px var(--paper),0 0 0 4px var(--out)}
 .shape svg{width:100%;height:100%}
-#fCats{flex-wrap:wrap;border-radius:26px;gap:0 2px;align-self:flex-start}
-#fCats button{padding:0 11px}
-.sw{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);flex:none;margin:3px 0}
-.sw.on{outline:2.5px solid var(--ink);outline-offset:2px}
+#fCats{flex-wrap:wrap;height:auto;border-radius:26px;align-self:stretch}
+#fCats button{padding:0 12px}
+.sw{width:38px;height:38px;border-radius:50%;box-shadow:inset -1px 1px 0 rgba(255,255,255,.35),inset 1px -2px 1px rgba(0,0,0,.2),-1px 2px 3px rgba(20,14,8,.26);flex:none;margin:3px 0}
+.sw.on{box-shadow:inset -1px 2px 3px rgba(0,0,0,.34),0 0 0 2px var(--paper),0 0 0 4px var(--out)}
 .sw-custom{position:relative;overflow:hidden;display:grid;place-items:center;font-size:20px;cursor:pointer}
 .sw-custom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(43,36,32,.16)}
-input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:rgba(43,36,32,.16)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#FFFAF3;border:2px solid var(--ink)}
-input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#FFFAF3;border:2px solid var(--ink)}
+/* sliders: a cream knob on a little metal rod, like the one the clothes hang on */
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(var(--metal-hi),var(--metal) 45%,var(--metal-lo));box-shadow:-1px 2px 3px rgba(40,26,8,.26)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(var(--metal-hi),var(--metal) 45%,var(--metal-lo));box-shadow:-1px 2px 3px rgba(40,26,8,.26)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--cream);border:0;box-shadow:var(--edge),var(--drop)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--cream);border:0;box-shadow:var(--edge),var(--drop)}
 input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:12px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.sheet-foot{flex:none;display:flex;justify-content:space-between;padding:10px 20px 14px;gap:8px}
-.sheet-foot .save{margin-left:auto;background:var(--out)}
-.sheet-foot .save button{color:var(--on);padding:0 30px}
-.sheet-foot .save button:hover{color:var(--on)}
-#card{position:fixed;left:50%;bottom:0;width:min(520px,100%);transform:translate(-50%,105%);background:var(--paper);color:var(--ink);border-radius:26px 26px 0 0;z-index:31;visibility:hidden;transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.sheet-foot{flex:none;display:flex;justify-content:space-between;padding:12px 20px 20px;gap:8px}
+.sheet-foot .save{margin-left:auto;background:var(--out);--edge:inset -1px 1px 0 rgba(255,255,255,.3),inset 1px -2px 1px rgba(0,0,0,.22)}
+.sheet-foot .save button,.sheet-foot .save button:hover{color:var(--on)!important;padding:0 30px}
+#card{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));width:min(520px,100% - 28px);transform:translate(-50%,calc(100% + 40px));background:var(--paper);color:var(--ink);border-radius:34px;box-shadow:var(--edge),-12px 20px 50px rgba(12,10,8,.36);z-index:31;visibility:hidden;transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s;padding-bottom:20px}
 #card.open{transform:translate(-50%,0);visibility:visible;transition-delay:0s}
 #card h2{font-weight:600;font-size:21px;letter-spacing:-.04em}
-#card .pill{--pill:rgba(255,250,243,.95)}
 #cardList{display:flex;gap:6px;overflow-x:auto;padding:6px 18px 14px;scrollbar-width:none}
 #cardList button{flex:none;width:96px;text-align:center;display:grid;justify-items:center;gap:8px}
 #cardList span{font-size:13px;line-height:1.25;color:var(--soft)}
-.card-foot{padding:0 18px}
+.card-foot{padding:0 20px}
 
 /* --- the doors --- */
 #doors{position:absolute;inset:0;z-index:40;perspective:1500px;pointer-events:none;overflow:hidden}
@@ -269,7 +281,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .door{position:absolute;top:0;bottom:0;width:50%;background:var(--out);transition:transform var(--time) cubic-bezier(.62,.04,.3,1);backface-visibility:visible;overflow:hidden}
 #doorL{left:0;transform-origin:0 50%;box-shadow:inset -1px 0 rgba(0,0,0,.45)}#doorR{right:0;transform-origin:100% 50%;box-shadow:inset 1px 0 rgba(255,255,255,.16)}
 .open #doorL{transform:rotateY(-108deg)}.open #doorR{transform:rotateY(108deg)}
-.door i{position:absolute;left:12%;right:12%;border-radius:3px;box-shadow:inset 3px 3px 0 rgba(0,0,0,.20),inset -3px -3px 0 rgba(255,255,255,.13),inset 14px 16px 26px rgba(0,0,0,.11),0 0 0 1px rgba(0,0,0,.05)}
+.door i{position:absolute;left:12%;right:12%;border-radius:calc(var(--round) * .8);box-shadow:inset 3px 3px 0 rgba(0,0,0,.20),inset -3px -3px 0 rgba(255,255,255,.13),inset 14px 16px 26px rgba(0,0,0,.11),0 0 0 1px rgba(0,0,0,.05)}
 .door i:nth-of-type(1){top:7%;height:46%}.door i:nth-of-type(2){bottom:7%;height:22%}
 .door b{position:absolute;top:62%;transform:translate(calc(-50% - .04em),-50%);white-space:nowrap;font-weight:600;font-size:min(20vw,20vh);line-height:1;letter-spacing:-.08em;color:var(--on)}
 #doorL b{left:100%}#doorR b{left:0}          /* the whole name is on both doors, so the gap runs through the middle letter */
@@ -280,7 +292,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .open #dotMoth,.gone #dotMoth{transform:translate(-1.1em,-2.3em) rotate(-22deg) scale(.7);opacity:0;transition:transform calc(var(--time) * .8) cubic-bezier(.45,.05,.6,1),opacity .3s calc(var(--time) * .5)}
 .open #dotMoth .w{animation:dotFlap .16s 10 alternate}.open #dotMoth .w.r{animation-name:dotFlapR}
 @keyframes dotFlap{to{transform:scaleX(.3)}}@keyframes dotFlapR{to{transform:scaleX(-.3)}}
-.door u{position:absolute;top:47%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff3cf,#d9ab53 38%,#8a5f1e 78%);box-shadow:-5px 9px 9px rgba(0,0,0,.35)}
+.door u{position:absolute;top:47%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 66% 28%,var(--metal-hi),var(--metal) 42%,var(--metal-lo) 82%);box-shadow:-5px 9px 9px rgba(0,0,0,.35)}
 #doorL u{right:14px}#doorR u{left:14px}
 @media (min-aspect-ratio:1/1){.door u{top:36%}}      /* wide screens: knobs higher, so they clear the moth */
 .door::after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity var(--time)}
@@ -288,7 +300,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 
 /* --- upright tablets and phones: the piece you tapped gets a drawer along the bottom --- */
 .shut{display:none}
-.narrow .panel{left:0;right:0;top:auto;bottom:0;width:auto;height:var(--drawer);padding:14px calc(var(--post) + 3px) env(safe-area-inset-bottom);background:var(--paint);color:var(--on);box-shadow:0 -1px 0 rgba(255,255,255,.16),0 -14px 30px rgba(12,12,12,.26);transform:translateY(100%);opacity:1;visibility:hidden;gap:6px}
+.narrow .panel{left:0;right:0;top:auto;bottom:0;width:auto;height:var(--drawer);padding:18px calc(var(--post) + 8px) env(safe-area-inset-bottom);background:var(--paint);color:var(--on);border-radius:34px 34px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 -10px 34px rgba(12,12,12,.26);transform:translateY(100%);opacity:1;visibility:hidden;gap:6px}
 .narrow.is-detail .panel{transform:none;visibility:visible}
 .narrow .d-name,.narrow #dSub{display:none}
 .narrow #mates{margin:0 0 0 -6px}
@@ -297,346 +309,67 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .narrow:not(.phone) .panel{display:grid;grid-template-columns:auto auto;align-content:space-between;justify-content:space-between;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .narrow:not(.phone) #dWorn{align-self:center;grid-column:1}.narrow:not(.phone) #mates{grid-column:2;justify-self:end}.narrow:not(.phone) .d-actions{grid-column:1}.narrow:not(.phone) .d-nav{padding:0}
 .narrow .d-nav{align-self:stretch;justify-content:space-between}
-.low .head p,.low #mates{display:none!important}.low .pill button{height:42px}.low .d-name{font-size:26px;margin-bottom:0}.low .panel{gap:3px}.low .d-actions{margin-top:6px}
+.low{--tall:42px}.low .head p,.low #mates{display:none!important}.low .d-name{font-size:26px;margin-bottom:0}.low .panel{gap:6px;padding:16px 20px}.low .d-actions{margin-top:6px}
 /* ------------------------------------------------------------
-   PHONES. One set of shapes everywhere: capsules, circles, and a wardrobe
-   whose corners are cut round to match (KNOBS.corners). --post is the gap
-   at the sides, --under the gap below the buttons.
+   PHONES. The same buttons, laid out for a thumb. --post is the gap at the
+   sides, --under the gap below the buttons.
    ------------------------------------------------------------ */
-.soft #dark,.soft #diary{border-radius:var(--round)}
-.soft #cord{top:var(--top);height:66px}.soft #cord::before{height:24px}.soft #cord::after{top:21px}
+.phone #cord,.low #cord{--long:15px;height:60px}
 .phone button,.phone label{-webkit-user-select:none;user-select:none}
-.phone .pill,.phone .words button{transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
-.phone .pill:active,.phone .words button:active{transform:scale(.965)}
 
 /* top: the name on the left, two buttons on the right, always below the clock */
-.phone header{top:max(8px,env(safe-area-inset-top));height:44px;padding:0 var(--post) 0 calc(var(--post) + 6px)}
-.phone header .pill{padding:0 1px}.phone header .pill .ic{width:44px;height:44px}
-.phone .head h1{line-height:1.24;margin-top:-2px}.phone .head p{margin-top:-1px}.phone .head p{font-size:14px;line-height:1.3;min-height:1.3em;opacity:.86}
+.phone header{top:max(8px,env(safe-area-inset-top));height:var(--tall);padding:0 var(--post) 0 calc(var(--post) + 6px)}
+.phone .head h1{line-height:1.24;margin-top:-2px}.phone .head p{margin-top:-1px;font-size:14px;line-height:1.3;min-height:1.3em;opacity:.86}
 .phone.is-finding header{padding-left:var(--post)}
-.phone #find{height:44px}.phone #find::-webkit-search-cancel-button{display:none}
-.phone.is-finding .lens{display:none}.phone.is-finding .shut{display:block}
-.phone .menu{top:52px;border-radius:28px;padding:10px 8px;transform-origin:calc(100% - 22px) 0}
-.phone .menu.open{animation:pop .26s cubic-bezier(.2,1.2,.4,1)}
-@keyframes pop{from{transform:scale(.7);opacity:0}}
+#find::-webkit-search-cancel-button{display:none}
+.is-finding .lens{display:none}.is-finding .shut{display:block}
 
-/* bottom: a row of capsules for this room, then the three rooms and one big button */
-.phone .bar{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;height:var(--bottom);padding:8px var(--post) 0}
-.phone .ctx{height:44px;align-items:center;margin-right:calc(var(--post) * -1)}
-.soft .words{gap:6px}
-.soft .words button{height:44px;padding:0 14px;opacity:1;font-size:14px;isolation:isolate}
-.soft .words .ic{width:36px;padding:0}
-.soft .words button::before{content:"";position:absolute;z-index:-1;inset:4px 0;border-radius:99px;background:currentColor;opacity:.12;transition:opacity .2s}
-.soft .words button.on{color:var(--out);transition:color .2s}
-.soft .words button.on::before{background:var(--on);opacity:1}
-.soft .words .on:not(.ic)::after{display:none}
-.soft .words .ic svg{width:19px;height:19px}
-.phone .filters{-webkit-mask:linear-gradient(90deg,transparent,#000 8px calc(100% - 26px),transparent);mask:linear-gradient(90deg,transparent,#000 8px calc(100% - 26px),transparent);padding:0 20px 0 8px;margin-left:-8px}
-.phone #railTools{gap:6px;flex:1}
-.phone .dock{gap:8px}
-.phone .dock .pill{padding:4px}
-.phone .dock .pill button{height:42px}
-.phone .dock nav{flex:1;position:relative;gap:0;isolation:isolate}
-.phone .dock nav button{flex:1;padding:0}
-.phone .dock nav::before{content:"";position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / 3);border-radius:99px;background:rgba(43,36,32,.1);transform:translateX(calc(var(--at,0) * 100%));transition:transform .42s cubic-bezier(.3,1.25,.5,1)}
-.phone.is-outfit .dock nav{--at:1}.phone.is-diary .dock nav{--at:2}
-.phone #addPill,.phone #wearPill{width:92px;flex:none;padding:4px}
-.phone #addPill button,.phone #wearPill button{width:100%;padding:0}
-.phone.is-outfit #addPill,.phone:not(.is-outfit) #wearPill{display:none}
-.phone #wearPill .done::before{margin-right:7px}
+/* bottom: the buttons for this room, then the three rooms and one big button */
+.phone .bar{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;height:var(--bottom);padding:11px var(--post) 0}
+.phone .ctx{height:var(--tall)}
+.phone #railTools,.phone #filterPill,.phone .ctx>.pill,.phone .dock nav{flex:1}
+.phone .ctx>.pill:not(.thirds) button{flex:1}
+.phone .thirds button{padding:0}
+.phone .ctx>#wearPill{width:98px;flex:none}
+.phone #wearPill button{width:100%;padding:0}
+.phone.is-outfit #addBtn{display:none}
+.phone #wearPill .done::after{margin-right:7px}
 
 /* the piece you tapped */
-.phone .panel{padding:18px var(--post) var(--under);border-radius:32px 32px 0 0;gap:8px;box-shadow:0 -10px 34px rgba(12,12,12,.24);background:var(--paint)}
-.phone #dWorn{padding-left:6px;line-height:20px}
-.phone #mates{margin:0;gap:6px}
-.phone .d-actions{align-self:stretch;padding:4px;margin-top:auto}
-.phone .d-actions button{flex:1;padding:0;height:42px}
-.phone .d-nav .pill{padding:0 1px}.phone .d-nav .ic{height:48px;width:48px}
+.phone .panel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;padding:14px var(--post) var(--under);gap:6px 12px}
+.phone .d-nav{display:contents}
+.phone .d-nav>.pill:first-child{grid-area:1/1}.phone .d-nav>.pill:last-child{grid-area:1/3}
+.phone #dWorn{grid-area:1/2;font-size:13px;line-height:18px}
+.phone #mates{grid-area:2/1/3/4;margin:0;gap:6px}
+.phone .d-actions{grid-area:3/1/4/4;align-self:stretch;margin:0}
+.phone .d-actions button{flex:1;padding:0}
 
 /* sheets: a grip to pull them down by, and the button where your thumb is */
-.phone~.sheet{top:auto;left:0;width:100%;height:calc(100% - max(8px,env(safe-area-inset-top)) - 6px);border-radius:34px 34px 0 0;transform:translateY(104%);padding:0}
+.phone~.sheet{top:auto;left:0;width:100%;height:calc(100% - max(8px,env(safe-area-inset-top)) - 6px);border-radius:34px 34px 0 0;right:0;bottom:0;transform:translateY(104%)}
 .phone~.sheet.open{transform:none}
 .phone~aside .sheet-top{position:relative;padding:20px var(--post) 10px calc(var(--post) + 8px);touch-action:none}
 .phone~aside .sheet-top::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:rgba(43,36,32,.2)}
-.phone~aside .sheet-top .pill{padding:0}.phone~aside .sheet-top .ic{width:44px;height:44px}
 .phone~.sheet #sheetBody{padding:0 var(--post) 16px;gap:12px}
-.phone~.sheet .strip{margin:0 calc(var(--post) * -1);padding:3px var(--post)}
-.phone~.sheet #stage{height:clamp(190px,35dvh,320px);border-radius:28px;padding-bottom:58px}
-.soft~.sheet .blank #shot{opacity:1}
+.phone~.sheet .strip{margin:-2px calc(var(--post) * -1);padding:5px var(--post) 6px}
+.phone~.sheet #stage{height:clamp(190px,35dvh,320px);padding-bottom:58px}
 .phone~.sheet .rowline:has(#photoPill){margin:-70px 0 8px;position:relative;justify-content:center;gap:20px 8px;pointer-events:none}
 .phone~.sheet .rowline .pill{pointer-events:auto}
-.phone~.sheet #photoPill{box-shadow:0 4px 14px rgba(30,20,10,.14)}
-.phone~.sheet .shape{border-radius:22px}
 .phone~.sheet #fShapes{order:1}.phone~.sheet #fColors{order:2}.phone~.sheet #fName{order:3}.phone~.sheet .two{order:4}.phone~.sheet #fCats{order:5}.phone~.sheet .lab{order:6}.phone~.sheet .rowline:not(:has(#photoPill)){order:7}
-.phone~.sheet .field{height:50px}
 .phone~.sheet #sheetBody{-webkit-mask:linear-gradient(#000 calc(100% - 20px),transparent);mask:linear-gradient(#000 calc(100% - 20px),transparent)}
-.phone~.sheet #fCats{flex-wrap:nowrap;align-self:stretch;overflow-x:auto;border-radius:99px;padding:2px 8px;scrollbar-width:none}.phone~.sheet #fCats::-webkit-scrollbar{display:none}
+.phone~.sheet #fCats{flex-wrap:nowrap;height:var(--tall);overflow-x:auto;border-radius:99px;scrollbar-width:none}.phone~.sheet #fCats::-webkit-scrollbar{display:none}
 .phone~.sheet .sheet-foot{padding:8px var(--post) calc(var(--under) + 2px)}
-.phone~.sheet .sheet-foot .save{flex:1;padding:2px}.phone~.sheet .save button{flex:1;height:48px;font-size:15px}
-.phone~.sheet .sheet-foot .pill{padding:2px}.phone~.sheet #removeBtn{height:48px;padding:0 20px}
-.phone~#card{border-radius:34px 34px 0 0;padding-bottom:calc(var(--under) + 2px)}
-.phone~#card .card-foot{padding:0 var(--post)}.phone~#card .card-foot .pill{display:flex;padding:4px}.phone~#card .card-foot button{flex:1;height:42px}
+.phone~.sheet .sheet-foot .save,.phone~.sheet .save button{flex:1}.phone~.sheet #removeBtn{padding:0 20px}
+.phone~#card{bottom:0;width:100%;border-radius:34px 34px 0 0;padding-bottom:calc(var(--under) + 2px)}
+.phone~#card .card-foot{padding:0 var(--post)}.phone~#card .card-foot .pill{display:flex}.phone~#card .card-foot button{flex:1}
 
 /* the diary: a peg waits on every empty day */
 .phone .peg.lone{left:calc(50% - 2.500px);opacity:.9}
 .phone .dayb b{top:14px;opacity:.78}
 .phone .dayb.full b{top:auto}
-.soft .code{gap:1px;border-bottom:0}
-.soft .code button::before{border-radius:99px}
-
-/* the doors wear the same round corners */
-.soft .door i{border-radius:calc(var(--round) * .8)}.phone .door u{width:17px;height:17px}.phone #doorL u{right:4px}.phone #doorR u{left:4px}
+.phone .door u{width:17px;height:17px}.phone #doorL u{right:4px}.phone #doorR u{left:4px}
 .phone .door i:nth-of-type(1){top:max(7%,env(safe-area-inset-top) + 10px)}
 
-@media (max-width:360px){.pill button,.pill label{padding:0 10px;font-size:13px}.pill .ic{padding:0;width:42px}.phone #addPill,.phone #wearPill{width:80px}.phone .head h1{font-size:20px}}
-
-/* Painted controls: one pill family, with a shallow highlight above and a
-   short shadow below, like the wardrobe's hardware. */
-:root{
-  --control-h:44px;
-  --control-cream:#F4EEDF;
-  --control-green:#315846; --ui-top:#F8F3E9; --ui-bottom:#E9DFCE;
-  --ui-selected:#426955; --ui-selected-top:#466C58; --ui-selected-bottom:#365542;
-  --ui-selected-ink:#F4EEDF; --ui-nav-active:#D9DFD3; --ui-done:#DCE5D9;
-  --ui-ink-rgb:43,36,32; --ui-frame-rgb:244,238,223;
-  --control-edge:rgba(var(--ui-ink-rgb),.20);
-  --metal-light:#DCE0D8; --metal-mid:#A0A69E; --metal-dark:#59635E;
-  --control-shadow:inset 0 1px 1px rgba(255,255,255,.78),inset 0 -1px 1px rgba(88,69,43,.13),-1px 2px 4px rgba(15,28,18,.22);
-}
-.pill,.round,.phone .dock .pill,.phone .dock nav,.phone #addPill,.phone #wearPill,
-.phone header .pill,.phone .d-actions,.phone .d-nav .pill,
-.phone~.sheet .sheet-top .pill,.phone~.sheet .sheet-foot .pill,.phone~#card .card-foot .pill{
-  padding:0;background:transparent;gap:6px;box-shadow:none;
-}
-.words,.soft .words{gap:6px}
-.pill button,.pill label,.words button,.soft .words button,
-.phone .dock .pill button,.phone header .pill .ic,.phone .d-actions button,.phone .d-nav .ic,
-.phone~.sheet .sheet-top .ic,.phone~.sheet .sheet-foot button,.phone~#card .card-foot button{
-  height:var(--control-h);min-height:var(--control-h);border:1px solid var(--control-edge);
-  border-radius:999px;padding:0 13px;
-  background:linear-gradient(180deg,var(--ui-top) 0%,var(--control-cream) 45%,var(--ui-bottom) 100%);
-  color:var(--ink);font-weight:400;opacity:1;
-  box-shadow:var(--control-shadow);transition:background .14s,color .14s,box-shadow .14s;
-}
-.pill .main{font-weight:600}
-.pill .ic,.words .ic,.soft .words .ic,.phone header .pill .ic,.phone .d-nav .ic,
-.phone~.sheet .sheet-top .ic,.phone #addPill .ic{
-  width:var(--control-h);padding:0;flex:none;
-}
-#app :is(.pill,.words) button:is(.on,[aria-pressed="true"]),#sheet .pill button:is(.on,[aria-pressed="true"]),
-#card .pill button:is(.on,[aria-pressed="true"]),#sheet .save button{
-  color:var(--ui-selected-ink);font-weight:600;
-  background:linear-gradient(180deg,var(--ui-selected-top),var(--ui-selected) 58%,var(--ui-selected-bottom));
-  border-color:rgba(var(--ui-frame-rgb),.55);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.18),inset 0 -1px 2px rgba(0,0,0,.15),-1px 2px 4px rgba(13,26,17,.23);
-}
-.soft .words button::before,.words .on:not(.ic)::after,.phone .dock nav::before{display:none}
-.pill button:disabled,.words button:disabled{opacity:.40}
-.pill button:active:not(:disabled),.words button:active:not(:disabled){
-  box-shadow:inset 0 2px 4px rgba(42,33,20,.24);transform:translateY(1px);
-}
-@media (hover:hover){
-  .pill button:not(:disabled):hover,.pill label:hover,.words button:not(:disabled):hover{
-    color:var(--ink);filter:brightness(1.035);
-  }
-  #app :is(.pill,.words) button:is(.on,[aria-pressed="true"]):hover,#sheet .pill button:is(.on,[aria-pressed="true"]):hover,
-  #card .pill button:is(.on,[aria-pressed="true"]):hover,#sheet .save button:hover{color:var(--ui-selected-ink)}
-}
-.pill svg,.words svg,.soft .words .ic svg{width:19px;height:19px}
-.filters,.phone .filters{mask:none;-webkit-mask:none;padding:2px 3px 5px;margin:0;min-width:0;overflow-x:auto;overflow-y:hidden}
-#railTools{gap:7px;min-width:0}
-#railTools>#sortBtn{flex:none}
-.bar{gap:12px}
-.phone .bar{gap:7px}
-.phone .ctx{height:calc(var(--control-h) + 4px);margin-right:0}
-.phone .dock nav{gap:5px}
-.phone .dock nav button,.phone .d-actions button{min-width:0;flex:1;padding-inline:6px}
-.phone #addPill{width:var(--control-h)}
-.phone #wearPill{width:92px}
-.phone #wearPill button{width:100%;padding-inline:4px}
-.phone~.sheet #fCats{padding:4px 2px 6px;gap:6px}
-.sheet-foot .save{background:none}
-.soft #cord::before{background:linear-gradient(90deg,var(--metal-dark),var(--metal-light),var(--metal-mid));box-shadow:-1px 2px 3px rgba(0,0,0,.18)}
-#cord::after,.door u{background:radial-gradient(circle at 35% 25%,var(--metal-light),var(--metal-mid) 48%,var(--metal-dark));box-shadow:-3px 4px 6px rgba(21,24,20,.25)}
-@media(max-width:360px){
-  .pill button,.pill label,.words button,.soft .words button{padding-inline:10px;font-size:13px}
-  .phone #wearPill{width:78px}
-}
-.low{--control-h:40px}
-
-
-/* A room switcher is navigation, not a collection of action buttons.
-   Keep the original shared cream capsule and the mobile sliding indicator. */
-#app .dock nav.pill{
-  display:inline-flex;align-items:center;gap:2px;padding:1px 6px;
-  background:var(--pill);border-radius:999px;box-shadow:none;max-width:100%;
-}
-#app .dock nav.pill button,#app .dock nav.pill button:is(.on,[aria-pressed="true"]){
-  border:0;background:transparent;box-shadow:none;min-height:0;height:46px;
-  color:var(--soft);font-weight:400;padding:0 14px;filter:none;
-}
-#app .dock nav.pill button.on{color:var(--ink);font-weight:600}
-#app .dock nav.pill button:hover{color:var(--ink)}
-#app .dock nav.pill button.on:hover{color:var(--ink)}
-#app.phone .dock{width:100%}
-#app.phone .dock nav.pill{flex:1;gap:0;padding:4px;position:relative;isolation:isolate}
-#app.phone .dock nav.pill button{flex:1;padding:0;height:42px}
-#app.phone .dock nav.pill::before{display:block}
-
-/* Secondary controls retain 44px tap areas, but use shallow inset chips
-   rather than competing with the room switcher. */
-.ctx-row{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:1;min-width:0}
-.ctx-row>.ctx{min-width:0;max-width:100%;flex:0 1 auto}
-.ctx-row #railTools{max-width:100%;width:100%}
-#app .ctx-row .words button,
-#app .ctx-row .words button:is(.on,[aria-pressed="true"]){
-  background:transparent;border:0;box-shadow:none;min-height:44px;height:44px;
-  color:var(--on);font-size:13px;font-weight:400;padding:0 11px;position:relative;
-  isolation:isolate;filter:none;
-}
-#app .ctx-row .words button::before{
-  content:"";display:block;position:absolute;z-index:-1;inset:6px 0;
-  border-radius:999px;background:rgba(var(--ui-frame-rgb),.09);
-  border:1px solid rgba(var(--ui-frame-rgb),.22);opacity:1;
-  box-shadow:inset 0 1px 0 rgba(var(--ui-frame-rgb),.07);
-}
-#app .ctx-row .words button:is(.on,[aria-pressed="true"]){font-weight:600;color:var(--ui-selected-ink)}
-#app .ctx-row .words button:is(.on,[aria-pressed="true"])::before{
-  background:var(--ui-selected);border-color:rgba(var(--ui-frame-rgb),.65);
-}
-#app .ctx-row .words button:disabled{opacity:.4}
-#app .ctx-row .words .ic{width:38px;padding:0}
-#app .ctx-row .words .ic svg{width:18px;height:18px}
-#app .ctx-row .words button:hover{color:var(--on)}
-#app .ctx-row .filters{padding:0 10px 0 2px;mask:linear-gradient(90deg,#000 calc(100% - 9px),transparent);-webkit-mask:linear-gradient(90deg,#000 calc(100% - 9px),transparent)}
-#app .ctx-row #railTools{gap:5px}
-#app .ctx-row #addPill{margin-left:3px;flex:none}
-#app .ctx-row #addPill button{width:44px;height:44px}
-#app.phone .ctx-row{width:100%;flex:none;justify-content:space-between;gap:7px}
-#app.phone .ctx-row .ctx.rail{flex:1}
-#app.phone .ctx-row .ctx.outfit-tools{flex:1;justify-content:space-between}
-#app.phone .ctx-row #addPill{width:44px;margin-left:0}
-#app.phone .ctx-row #wearPill{width:92px}
-#app.phone .bar{gap:5px}
-#app.low .dock nav.pill button{height:40px}
-#app.low .ctx-row .words button{height:40px;min-height:40px}
-#app.low .ctx-row #addPill button{width:40px;height:40px;min-height:40px}
-
-
-/* The selected garment has its own compact, cohesive control panel.
-   Navigation is quiet; the primary wardrobe action is clearly emphasized. */
-.is-detail .room{filter:blur(3.5px) brightness(.94)}
-#app .panel{color:var(--on)}
-#app:not(.narrow) .panel{
-  width:min(420px,39vw);background:var(--paint);padding:24px;
-  border:1px solid rgba(var(--ui-frame-rgb),.16);border-radius:28px;
-  box-shadow:0 10px 30px rgba(19,32,23,.20),inset 0 1px rgba(var(--ui-frame-rgb),.08);
-  gap:11px;
-}
-#app:not(.narrow) .panel .d-name{font-size:clamp(27px,3vw,45px);letter-spacing:-.05em;line-height:1.08;margin:0}
-#app .panel #dSub,#app .panel #dWorn{font-size:13px;line-height:1.4;color:var(--on);opacity:.87}
-#app .panel #dWorn{padding:0;white-space:normal}
-#app .panel #mates{margin:0;gap:6px}
-#app .panel #mates button{background:rgba(var(--ui-frame-rgb),.08);border-radius:12px}
-#app .panel .d-actions{
-  width:100%;max-width:100%;display:flex;gap:3px;align-items:center;margin:0;
-  padding:3px;background:rgba(var(--ui-frame-rgb),.085);
-  border:1px solid rgba(var(--ui-frame-rgb),.20);border-radius:999px;box-shadow:none;
-}
-#app .panel .d-actions button{
-  min-width:0;flex:1;height:42px;min-height:42px;padding:0 8px;
-  border:0;border-radius:999px;background:none;color:var(--on);
-  box-shadow:none;font-size:13px;font-weight:500;
-}
-#app .panel .d-actions #woreBtn{
-  flex:1.35;background:var(--control-cream);color:var(--ink);font-weight:600;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 3px rgba(20,30,22,.20);
-}
-#app .panel .d-actions #woreBtn.done{background:var(--ui-done);color:var(--ink)}
-#app .panel .d-actions #woreBtn.done::before{margin-right:5px;width:9px;height:5px}
-#app .panel .d-actions button:active{background:rgba(var(--ui-frame-rgb),.15)}
-#app .panel .d-actions #woreBtn:active{background:var(--ui-bottom)}
-#app .panel .d-nav{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px}
-#app .panel .d-nav .pill{
-  padding:0;gap:0;background:rgba(var(--ui-frame-rgb),.065);
-  border-radius:999px;border:1px solid rgba(var(--ui-frame-rgb),.22);box-shadow:none;
-}
-#app .panel .d-nav .pill .ic{
-  width:38px;height:38px;min-height:38px;color:var(--on);background:transparent;border:0;box-shadow:none;
-}
-#app .panel .d-nav .pill .ic:hover{color:var(--on);background:rgba(var(--ui-frame-rgb),.10)}
-#app .panel .d-nav span{min-width:64px;text-align:center;color:var(--on);opacity:.91;font-size:12px;padding:0 2px;font-variant-numeric:tabular-nums}
-#app .panel .d-nav .ic svg{width:17px;height:17px}
-#app.phone .panel{
-  display:grid;grid-template-columns:40px minmax(0,1fr) auto;
-  grid-template-rows:auto minmax(0,1fr) auto;gap:5px 9px;
-  align-items:center;align-content:center;
-  padding:12px var(--post) var(--under);border-radius:28px 28px 0 0;
-  border-top:1px solid rgba(var(--ui-frame-rgb),.18);
-  box-shadow:0 -7px 22px rgba(14,24,17,.17);
-}
-#app.phone .panel .d-nav{display:contents}
-#app.phone .panel .d-nav>.pill:first-child{grid-row:1;grid-column:1;justify-self:start}
-#app.phone .panel .d-nav>.pill:last-child{grid-row:1;grid-column:3;justify-self:end}
-#app.phone .panel #dWorn{grid-row:1;grid-column:2;font-size:12px}
-#app.phone .panel #mates{grid-row:2;grid-column:1/-1;max-height:64px}
-#app.phone .panel .d-actions{grid-row:3;grid-column:1/-1;margin:0}
-#app.narrow:not(.phone) .panel{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
-  grid-template-rows:auto auto;align-items:center;align-content:space-between;
-  gap:8px 20px;border-top:1px solid rgba(var(--ui-frame-rgb),.18);
-  border-radius:28px 28px 0 0;
-}
-#app.narrow:not(.phone) .panel #dWorn{grid-row:1;grid-column:1}
-#app.narrow:not(.phone) .panel #mates{grid-row:1;grid-column:2}
-#app.narrow:not(.phone) .panel .d-nav{grid-row:2;grid-column:1;align-self:center}
-#app.narrow:not(.phone) .panel .d-actions{grid-row:2;grid-column:2}
-@media(max-width:360px){
-  #app .panel .d-actions button{font-size:12px;padding-inline:4px}
-  #app .panel .d-nav span{min-width:58px}
-}
-
-/* A quiet search field rather than another raised control. Keep the input
-   full-width on phones, and the existing search button as its close action. */
-#findBox{position:relative;width:min(100%,440px)}
-#app.phone #findBox{width:100%}
-#findBox::before{
-  content:"";position:absolute;top:50%;left:13px;transform:translateY(-50%);
-  width:17px;height:17px;opacity:.64;pointer-events:none;
-  background:var(--ink);mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B2420' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m15 15 5 5'/%3E%3C/svg%3E") center/contain no-repeat;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B2420' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m15 15 5 5'/%3E%3C/svg%3E") center/contain no-repeat;
-}
-#app #find{
-  height:42px;border-radius:999px;border:1px solid rgba(var(--ui-ink-rgb),.19);
-  padding:0 13px 0 36px;background:var(--control-cream);color:var(--ink);
-  font-size:16px;box-shadow:inset 0 1px 2px rgba(65,52,32,.07);outline:none;
-}
-#app #find:focus-visible{border-color:rgba(var(--ui-frame-rgb),.9);box-shadow:0 0 0 2px rgba(var(--ui-frame-rgb),.22)}
-#app #find::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
-#app.is-finding #findBtn{color:var(--on);background:rgba(var(--ui-frame-rgb),.10);border:1px solid rgba(var(--ui-frame-rgb),.30);box-shadow:none}
-#app.is-finding #findBtn .lens{display:none}
-#app.is-finding #findBtn .shut{display:block}
-#app.is-detail.is-finding #findBox{display:none!important}
-#app.is-detail.is-finding .head h1,#app.is-detail.is-finding .head p{display:block}
-
-
-/* Colour is a material, not a new theme layout. Every element uses a muted
-   paper/paint blend and a contrast-checked foreground from dressControls. */
-#app.phone .dock nav.pill::before{background:var(--ui-nav-active)}
-#app .ctx-row .words button:is(.on,[aria-pressed="true"]):hover{color:var(--ui-selected-ink)}
-#app .tools #addPill{width:var(--control-h);flex:none;gap:0;padding:0}
-#app .tools #addPill button{width:var(--control-h);height:var(--control-h);padding:0}
-#app.is-detail .tools #addPill,#app.is-finding .tools #addPill{display:none}
-#app.phone .tools{gap:6px}
-#app.phone header{gap:8px}
-#app .menu{background:var(--paper)}
-#sheet .field,#card .field{background:var(--ui-top);color:var(--ink)}
-#sheet .shape{background:var(--control-cream)}
-#sheet .shape.on{background:var(--ui-nav-active);box-shadow:inset 0 0 0 2px var(--ink)}
-#sheet input[type=range]::-webkit-slider-thumb,.menu input[type=range]::-webkit-slider-thumb{background:var(--ui-top)}
-#sheet input[type=range]::-moz-range-thumb,.menu input[type=range]::-moz-range-thumb{background:var(--ui-top)}
-#app .panel #dSub,#app .panel #dWorn,#app .panel .d-nav span{opacity:.97}
-
+@media (max-width:360px){.pill button,.pill label{padding:0 10px;font-size:13px}.pill .ic{padding:0}.phone #addPill,.phone #wearPill{width:80px}.phone .head h1{font-size:20px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 </head>
@@ -692,34 +425,32 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   </section>
 
   <footer class="bar">
-    <div class="ctx-row">
-    <div class="ctx rail"><div class="words" id="railTools">
-      <button class="ic" id="sortBtn" aria-label="Order"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M13 6h8M13 12h6M13 18h3"/></svg></button>
-      <nav class="words filters" id="filters" aria-label="Kinds"></nav>
+    <div class="ctx rail"><div id="railTools">
+      <div class="pill round"><button class="ic" id="sortBtn" aria-label="Order"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M13 6h8M13 12h6M13 18h3"/></svg></button></div>
+      <div class="pill" id="filterPill"><nav class="filters" id="filters" aria-label="Kinds"></nav></div>
     </div></div>
-    <div class="ctx outfit-tools"><div class="words">
+    <div class="ctx outfit-tools"><div class="pill">
       <button class="ic" id="shuffleBtn" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 6 10 11 10h4M3 17h3c2 0 3.300-1.500 4.400-3.300M13.600 10.200C14.700 8.400 15.700 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
       <button id="jacketBtn" aria-pressed="false">Jacket</button>
       <button class="ic" id="keepBtn" aria-label="Keep this look" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg></button>
     </div><div class="pill" id="wearPill"><button class="main" id="wearBtn">Wear it</button></div></div>
-    <div class="ctx diary-tools"><nav class="words" id="pages" aria-label="Diary pages">
+    <div class="ctx diary-tools"><nav class="pill thirds" id="pages" aria-label="Diary pages">
       <button data-page="days" class="on">Days</button><button data-page="looks">Looks</button><button data-page="numbers">Numbers</button>
     </nav></div>
-    </div>
     <div class="dock">
-      <nav class="pill" aria-label="Rooms"><button data-view="rail" class="on">Closet</button><button data-view="outfit">Mirror</button><button data-view="diary">Diary</button></nav>
+      <nav class="pill thirds" id="roomsNav" aria-label="Rooms"><button data-view="rail" class="on">Closet</button><button data-view="outfit">Mirror</button><button data-view="diary">Diary</button></nav>
     </div>
   </footer>
 
   <header>
     <div class="head"><h1 id="headName"></h1><p id="headSub" aria-live="polite"></p><div id="findBox" hidden><input id="find" type="search" aria-label="Search your closet" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" style="display:block"></div></div>
     <div class="tools">
-      <div class="pill round" id="addPill"><button class="ic" id="addBtn" aria-label="Add a piece"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
       <div class="pill" id="arrows" hidden>
         <button class="ic" id="soonerBtn" aria-label="Earlier"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button class="ic" id="laterBtn" aria-label="Later"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="pill">
+        <button class="ic" id="addBtn" aria-label="Add a piece"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="ic" id="findBtn" aria-label="Search"><svg viewBox="0 0 24 24"><g class="lens"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></g><path class="shut" d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button class="ic" id="menuBtn" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.600"/></svg></button>
       </div>
@@ -791,12 +522,13 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 const KNOBS = {
   closetName:  'polilla',    // the name painted across the doors. When its middle letter is an i, the moth sits on it as the dot
   paint:       'bottle',     // the colour the wardrobe starts in (pick a name from PAINTS below)
-  lampWarmth:  .38,          // 0 = white light, 1 = very warm light
+  lampWarmth:  .6,          // 0 = white light, 1 = very warm light
   lampPower:   1,            // how bright the light under the shelf is
-  shadows:     .30,           // how dark the shadows on the back wall are (0 = none)
-  corners:     38,           // how round the corners of the wardrobe are on every screen (0 = square)
-  railInset:   2.5,          // how far the rod ends sit inside the side walls, in cm
-  wallPanels:  48,           // width of the quiet panels on the back wall, in cm
+  shadows:     .34,          // how dark the shadows on the back wall are (0 = none)
+  corners:     38,           // how round the corners of the wardrobe and its doors are (0 = square)
+  wallPanels:  48,           // how wide the boards on the back wall are, in cm (smaller = more lines)
+  metal:       '#D0AA68',    // the one metal: rod, hooks, clips, light chain, door knobs, sliders. Try '#B4BABD' for steel
+  buttonDepth: 1,            // how far the buttons stand off the wood (0 = flat, 2 = chunky)
 
   turnAngle:   62,           // how far clothes are turned sideways on the rail (0 = all face you)
   spacing:     1,            // room between hangers (0.7 = tighter, 1.3 = looser)
@@ -1149,10 +881,10 @@ const order = () => [...onRail(), ...items.filter(it => spot(it) !== 'rail' && s
 /* ---------- the wardrobe's measurements, in cm ---------- */
 const DEPTH = 58, CAM = 330, EYE = 95, HIGH = 158;      // how deep it is, how far away you stand, your eye height, inside height
 const ROD_Y = 122, ROD_Z = -26, SHELF_Y = 128, SHELF_T = 2.6, HOOK = 6.5;
-const geo = { w: 1, h: 1, s: 4, ox: 0, oy: 0, ow: 1, oh: 1, wide: 300, narrow: false, phone: false, round: 0, pitch: 30, overflow: false, drawer: 0 };
+const geo = { w: 1, h: 1, s: 4, ox: 0, oy: 0, ow: 1, oh: 1, wide: 300, narrow: false, phone: false, round: 0, pitch: 30, overflow: false, drawer: 0, reach: 100, pile: 12 };
 
 function setDrawer(){                                            // the panel under a piece is shorter when there's nothing it was worn with
-  const mates = $('#mates').childElementCount > 0; geo.drawer = geo.drawerFull - (mates ? 0 : app.classList.contains('phone') ? 72 : 40); rootStyle.setProperty('--drawer', geo.drawer + 'px');
+  const mates = $('#mates').childElementCount > 0; geo.drawer = geo.drawerFull - (mates ? 0 : app.classList.contains('phone') ? 88 : 40); rootStyle.setProperty('--drawer', geo.drawer + 'px');
 }
 const inset = side => parseFloat(getComputedStyle($('#safe'))['padding' + side]) || 0;        // room for the notch and the home bar
 /* an iPhone can tell us about its notch a moment after the page has opened, so we keep listening */
@@ -1164,16 +896,21 @@ function measure(){
   app.classList.toggle('narrow', narrow); app.classList.toggle('low', flatPhone); const phone = narrow && w < 700; app.classList.toggle('phone', phone);
   const st = inset('Top'), sb = inset('Bottom'), side = Math.max(inset('Left'), inset('Right'));
   const under = Math.max(12, sb - 12);                             // on a phone the buttons sit just above the home bar, not a whole finger above it
-  const top = phone ? Math.max(8, st) + 54 : st + (flatPhone ? 46 : narrow ? 60 : 72), bottom = phone ? 108 + under : (flatPhone ? 52 : 80) + sb, post = Math.max(phone ? 12 : narrow ? 11 : 26, side);
-  geo.drawerFull = phone ? 204 + under : 164 + sb; setDrawer(); rootStyle.setProperty('--under', under + 'px');
-  geo.phone = phone; geo.st = st; geo.sb = sb; geo.round = Math.max(0, Math.min(KNOBS.corners, flatPhone ? 24 : 38, (w - post * 2) * .20, (h - top - bottom) * .20)); rootStyle.setProperty('--round', geo.round + 'px'); app.classList.toggle('soft', geo.round > 0);
+  const top = phone ? Math.max(8, st) + 57 : st + (flatPhone ? 46 : narrow ? 60 : 72), bottom = phone ? 116 + under : (flatPhone ? 52 : 80) + sb, post = Math.max(phone ? 12 : narrow ? 16 : 26, side);
+  geo.drawerFull = phone ? 206 + under : 164 + sb; setDrawer(); rootStyle.setProperty('--under', under + 'px');
+  geo.phone = phone; geo.st = st; geo.sb = sb; geo.round = flatPhone ? Math.min(24, KNOBS.corners) : KNOBS.corners; rootStyle.setProperty('--round', geo.round + 'px');
   [['top', top], ['bottom', bottom], ['post', post]].forEach(([k, v]) => rootStyle.setProperty('--' + k, v + 'px'));
   Object.assign(geo, { w, h, narrow, ox: w / 2, oy: h - bottom, ow: w - post * 2, oh: h - top - bottom, top, bottom, post });
-  geo.s = geo.oh / HIGH; geo.wide = geo.ow / geo.s; lightUp();
+  geo.s = geo.oh / HIGH; geo.wide = geo.ow / geo.s; geo.pile = phone ? 9 : 13; geo.reach = geo.wide / 2 - (phone ? 15 : 19) - geo.pile; lightUp();
   layoutRail();
 }
 /* where a point in the wardrobe lands on the screen */
 function project(x, y, z){ const t = CAM / (CAM - z); return [geo.ox + x * t * geo.s, geo.oy - (EYE + (y - EYE) * t) * geo.s, t * geo.s]; }
+
+/* The clothes stay on the rod. Up to geo.reach from the middle they hang where they like; past that
+   they're pushed together against the wall, the way a full rail looks, and what's behind them is hidden. */
+function squeeze(x, reach = geo.reach, pile = geo.pile){ const s = Math.abs(x); return s <= reach ? x : Math.sign(x) * (reach + pile * (1 - Math.exp((reach - s) / pile))); }
+const buried = x => Math.abs(x) - geo.reach > Math.max(geo.pitch, 13) * 2.4;
 
 /* real size of a piece in cm */
 function size(it){
@@ -1207,7 +944,7 @@ let gl = null, flat = null, progs = {}, grid = null, blob = null, dpr = 1;
 
 const ROOM_FS = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform vec4 uOpen; uniform float uFine,uS,uWide,uRod,uShelf,uPlinth,uLamp,uWarm; uniform vec3 uPaint,uFront,uWood; uniform float uMirror,uRound; out vec4 o;
+uniform vec2 uRes; uniform vec4 uOpen; uniform float uFine,uS,uWide,uRod,uShelf,uPlinth,uLamp,uWarm; uniform vec3 uPaint,uFront,uWood,uMetal; uniform float uMirror,uRound,uBoards; out vec4 o;
 const float D=${DEPTH}.,CAMZ=${CAM}.,EY=${EYE}.,H=${HIGH}.;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -1217,7 +954,7 @@ vec3 oak(vec2 p,float seed){ // p = (along the grain, across it) in cm
   float warp=fbm(vec2(p.x*.018+seed,p.y*.16+seed*3.));
   float ring=.5+.5*sin((p.y*.55+warp*9.)*2.4);
   float fine=fbm(vec2(p.x*.22+seed,p.y*7.));float pore=smoothstep(.62,.8,noise(vec2(p.x*.5,p.y*15.)+seed));
-  return lin(uWood)*(1.08-.11*ring*ring-.12*(fine-.5)-.07*pore);
+  return lin(uWood)*(1.12-.20*ring*ring-.22*(fine-.5)-.13*pore);
 }
 float ao(float d,float r,float k){return 1.-k*exp(-max(d,0.)/r);}
 vec3 lampCol(){return mix(vec3(1.),vec3(1.,.78,.50),uWarm);}
@@ -1234,10 +971,10 @@ vec3 light(vec3 p,vec3 n){
       vec3 q=vec3((float(i)/8.-.5)*uWide*.90,y,-9.);vec3 d=q-p;float r2=dot(d,d)+260.;vec3 l=d/sqrt(r2);
       e+=max(dot(n,l)*.8+.2,0.)*(.25+.75*max(l.y,.0))/r2;
     }
-    float g=e*mix(uWide,150.,.45)*(k==0?9.:(uShelf>0.?6.5:9.5))*(abs(n.x)>.5?.62:1.)*uLamp;
+    float g=e*mix(uWide,150.,.45)*(k==0?9.:(uShelf>0.?6.5:9.5))*(abs(n.x)>.5?.44:1.)*uLamp;
     if(k==0&&uRod>0.){ // the rail's own soft shadow
       vec2 a=p.zy,b=vec2(-6.,y),c=vec2(${ROD_Z}.,uRod);vec2 ab=b-a;float t=clamp(dot(c-a,ab)/dot(ab,ab),0.,1.);
-      float dd=length(a+ab*t-c);if(t>.02&&t<.98)g*=mix(.78,1.,smoothstep(.6,4.5,dd));
+      float dd=length(a+ab*t-c);if(t>.02&&t<.98)g*=mix(.62,1.,smoothstep(.6,3.4,dd));
     }
     L+=lampCol()*g;
   }
@@ -1255,7 +992,7 @@ vec3 scene(vec2 fc){
   vec3 c;float hw=uWide*.5;
   float ex=abs(P.x)-hw,ey=max(-P.y,P.y-H),e=max(ex,ey);
   float cov=0.;vec3 board=vec3(0.);
-  if(uRound>0.){ // phones: one board with a round-cornered opening and a soft lip
+  if(uRound>0.){ // one board with a round-cornered opening and a soft lip
     vec2 k=abs(P-vec2(0.,H*.5))-vec2(hw,H*.5)+uRound;e=length(max(k,0.))+min(max(k.x,k.y),0.)-uRound;cov=clamp(e*uS+.5,0.,1.);
     if(cov>0.){float up=k.x>0.&&k.y>0.?normalize(k).y:step(k.x,k.y);up*=sign(P.y-H*.5);   // which way the lip faces: catches the light below, falls into shade above
       board=frontAt(P)*.965;float lip=1.-smoothstep(0.,1.1,e);board*=1.-lip*(up>0.?.30*up+.10:.10+.42*up);}
@@ -1286,9 +1023,9 @@ vec3 scene(vec2 fc){
     p=ro+rd*t;vec3 L=light(p,n),alb;float oc=1.;
     float dx=hw-abs(p.x),dz=p.z+D,sh=uShelf>0.?(p.y>uShelf?p.y-uShelf-${SHELF_T}:uShelf-p.y):99.;
     if(m==0){ // boards on the back wall
-      float bw=${Number(KNOBS.wallPanels).toFixed(1)};float u=p.x/bw+.5,f=(fract(u)-.5)*bw,id=floor(u);
-      alb=paintAt(p.xy+id*17.)*(.995+.01*hash(vec2(id,3.)));
-      float g=bw*.5-abs(f);alb*=mix(.89,1.,smoothstep(.04,.48,g));
+      float bw=uBoards;float u=p.x/bw+.5,f=(fract(u)-.5)*bw,id=floor(u);
+      alb=paintAt(p.xy+id*17.)*(.985+.03*hash(vec2(id,3.)));
+      float g=bw*.5-abs(f);alb*=mix(.80,1.,smoothstep(.05,.42,g));alb*=1.+.05*(1.-smoothstep(.42,.75,g))*step(0.,f)*smoothstep(.2,.45,g);
       if(uMirror>0.){ // the arched mirror leaning on the back wall
         float top=151.,sp=top-uMirror;vec2 q=vec2(p.x,max(p.y-sp,0.));float e=p.y>sp?length(q)-uMirror:abs(p.x)-uMirror; // e < 0 = inside the arch
         float fr=2.4;
@@ -1301,10 +1038,10 @@ vec3 scene(vec2 fc){
           }
         }else alb*=1.-.42*exp(-(e-fr)/3.2)*(p.x<0.?.75:1.);
       }
-      oc=ao(dx,12.,.23)*ao(p.y,12.,.25)*ao(H-p.y,10.,.20)*ao(sh,7.,p.y>uShelf?.25:.11);
+      oc=ao(dx,9.,.36)*ao(p.y,9.,.42)*ao(H-p.y,8.,.3)*ao(sh,5.,p.y>uShelf?.4:.16);
       if(uPlinth>0.)oc*=1.-.25*(1.-smoothstep(uPlinth-4.,uPlinth+8.,abs(p.x)))*exp(-max(p.y-5.,0.)/5.);
-    }else if(m==1){alb=paintAt(p.zy);oc=ao(dz,12.,.24)*ao(p.y,11.,.26)*ao(H-p.y,10.,.20)*ao(sh,7.,.20);
-    }else if(m==2){float bw=11.,k=floor(p.z/bw),f=fract(p.z/bw)*bw;alb=oak(vec2(p.x+k*61.,p.z),k*1.7+4.)*(.9+.2*hash(vec2(k,9.)));alb*=mix(.82,1.,smoothstep(0.,.30,min(f,bw-f)));
+    }else if(m==1){alb=paintAt(p.zy);oc=ao(dz,9.,.36)*ao(p.y,8.,.4)*ao(H-p.y,8.,.3)*ao(sh,5.,.3);
+    }else if(m==2){float bw=11.,k=floor(p.z/bw),f=fract(p.z/bw)*bw;alb=oak(vec2(p.x+k*61.,p.z),k*1.7+4.)*(.9+.2*hash(vec2(k,9.)));alb*=mix(.62,1.,smoothstep(0.,.22,min(f,bw-f)));
       oc=ao(dx,8.,.4)*ao(dz,10.,.5);if(uPlinth>0.){float q=max(abs(p.x)-uPlinth,p.z+14.);oc*=ao(q,4.,.5);}
     }else if(m==3){alb=paintAt(p.xz);oc=ao(dx,8.,.4)*ao(dz,8.,.4);
     }else if(m==4){alb=oak(vec2(p.x,p.y*1.6+3.),2.)*1.08;L*=1.12;float yy=(p.y-uShelf)/${SHELF_T};oc=.88+.2*smoothstep(.7,1.,yy);oc*=mix(.75,1.,smoothstep(0.,.12,yy));
@@ -1314,11 +1051,16 @@ vec3 scene(vec2 fc){
     }else if(m==6){alb=oak(vec2(p.x,p.y*1.4),6.)*.98;oc=ao(p.y,2.,.5)*(.9+.2*smoothstep(4.2,5.,p.y));
     }else{alb=oak(vec2(p.x,p.z),6.)*1.05;oc=1.;}
     c=alb*L*oc;
-    if(uRod>0.){ // brushed steel rail
-      float zc=${ROD_Z}.,A=rd.y*rd.y+rd.z*rd.z;vec2 q=vec2(ro.y-uRod,ro.z-zc);float B=q.x*rd.y+q.y*rd.z,C=dot(q,q)-1.55*1.55,dd=B*B-A*C;
-      if(dd>0.){float tr=(-B-sqrt(dd))/A;if(tr<t){vec3 r=ro+rd*tr;vec3 nn=normalize(vec3(0,r.y-uRod,r.z-zc));
-        float up=nn.y;vec3 st=mix(lin(vec3(.35,.39,.37)),lin(vec3(.63,.65,.62)),smoothstep(-.9,.35,up));st+=vec3(.72,.75,.70)*pow(max(0.,1.-abs(up-.62)*2.8),2.)*.50;st+=.10*exp(-25.*(up+.45)*(up+.45));
-        st*=.97+.06*noise(vec2(r.x*.35,up*40.));float ed=hw-abs(r.x);st*=ao(ed,5.,.24);float end=hw-${Number(KNOBS.railInset).toFixed(2)}-abs(r.x);c=mix(c,st*.96,smoothstep(0.,.35,dd/A)*smoothstep(-.25,.15,end));}}
+    if(uRod>0.){ // the metal rod, held by a socket on each side wall
+      float zc=${ROD_Z}.,A=rd.y*rd.y+rd.z*rd.z,edge=hw-1.6;vec2 q=vec2(ro.y-uRod,ro.z-zc);float B=q.x*rd.y+q.y*rd.z,Q=dot(q,q);vec3 mt=lin(uMetal);
+      for(int k=0;k<3;k++){ // 0 the rod, 1 the socket's rim, 2 its flat face
+        float R=k==0?1.5:3.1,tr,cover=1.;
+        if(k<2){float dd=B*B-A*(Q-R*R);if(dd<=0.)continue;tr=(-B-sqrt(dd))/A;cover=smoothstep(0.,.35,dd/A);}else tr=(sign(rd.x)*edge-ro.x)/rd.x;
+        vec3 r=ro+rd*tr;if(tr>t+.01||(k==1&&abs(r.x)<edge)||(k==0&&abs(r.x)>edge))continue;
+        float up=(r.y-uRod)/R;if(k==2){float far=length(r.yz-vec2(uRod,zc));if(far>R)continue;up=.12+up*.3;}
+        vec3 st=mt*mix(.30,1.12,smoothstep(-.95,.40,up));st+=mix(mt,vec3(1.),.55)*lampCol()*pow(max(0.,1.-abs(up-.60)*3.),2.)*.62;st+=mt*.22*exp(-25.*(up+.5)*(up+.5));
+        st*=.97+.06*noise(vec2(r.x*.35,up*40.));st*=mix(1.,ao(hw-abs(r.x),4.,.35),k==0?1.:0.);c=mix(c,st*.9,cover);if(cover>.5)t=tr;
+      }
     }
     if(uRound>0.){c*=mix(.70,1.,smoothstep(0.,1.5,-e));c=mix(c,board,cov);}
   }
@@ -1327,7 +1069,7 @@ vec3 scene(vec2 fc){
 void main(){
   vec3 c=vec3(0.);if(uFine>.5){for(int i=0;i<2;i++)c+=scene(gl_FragCoord.xy+(float(i)-.5)*vec2(.5,.34))*.5;} // sharp screens need fewer looks per pixel
   else for(int i=0;i<2;i++)for(int j=0;j<2;j++)c+=scene(gl_FragCoord.xy+(vec2(i,j)-.5)*.5)*.25;
-  c=c/(1.+max(c-.82,0.)*.9);                 // keep the brightest spots from burning out
+  c/=1.+max(max(c.r,max(c.g,c.b))-.80,0.)*1.05;    // keep the brightest spots from burning out, without changing their colour
   c=pow(max(c,0.),vec3(1./2.2));
   c+=(hash(gl_FragCoord.xy+.5)-.5)/170.;      // a pinch of grain stops banding
   o=vec4(c,1.);
@@ -1372,7 +1114,7 @@ uniform float uWarm; uniform vec4 uBox; uniform float uRad; // the wardrobe's op
 float cut(){ if(uRad<=0.)return 1.; vec2 k=abs(gl_FragCoord.xy-uBox.xy)-uBox.zw+uRad; return clamp(.5-(length(max(k,0.))+min(max(k.x,k.y),0.)-uRad),0.,1.); }
 void main(){
   vec4 c=texture(uTex,vG)*cut();
-  if(uLight.w>.5){ float a=c.a*uLight.z; o=vec4(vec3(.045,.06,.09)*a,a); return; }
+  if(uLight.w>.5){ float a=c.a*uLight.z; o=vec4(vec3(.13,.095,.055)*a,a); return; }
   vec3 n=normalize(vN); vec3 l=normalize(vec3(.34,.42,.80));
   float d=max(dot(n,l),0.); float k=.50+.62*d;
   k*=mix(1.,mix(.50,1.,smoothstep(-52.,-8.,vP.z)),uLight.y);
@@ -1446,7 +1188,7 @@ function paintRoom(only){
     if (n !== only) return; gl.uniform1f(u.uFine, dpr > 1.4 ? 1 : 0);
     gl.uniform2f(u.uRes, W, H); gl.uniform4f(u.uOpen, geo.ox * dpr, geo.oy * dpr, 0, 0); gl.uniform1f(u.uS, geo.s * dpr); gl.uniform1f(u.uWide, geo.wide);
     gl.uniform1f(u.uRod, rod); gl.uniform1f(u.uShelf, shelf); gl.uniform1f(u.uPlinth, plinth); gl.uniform1f(u.uMirror, mirror); gl.uniform1f(u.uRound, geo.round / geo.s); gl.uniform1f(u.uLamp, KNOBS.lampPower); gl.uniform1f(u.uWarm, KNOBS.lampWarmth);
-    gl.uniform3fv(u.uPaint, hex(paint.inside)); gl.uniform3fv(u.uFront, hex(paint.outside)); gl.uniform3fv(u.uWood, hex(paint.wood));
+    gl.uniform3fv(u.uPaint, hex(paint.inside)); gl.uniform3fv(u.uFront, hex(paint.outside)); gl.uniform3fv(u.uWood, hex(paint.wood)); gl.uniform3fv(u.uMetal, hex(KNOBS.metal)); gl.uniform1f(u.uBoards, Math.max(4, KNOBS.wallPanels));
     gl.drawElements(gl.TRIANGLES, grid, gl.UNSIGNED_SHORT, 0);
     const c = $(id); c.width = W; c.height = H; c.getContext('2d').drawImage(cloth, 0, 0);
   });
@@ -1486,12 +1228,12 @@ function trim(c){
   const o = canvasOf(x1 - x0, y1 - y0); o.getContext('2d').drawImage(c, -x0, -y0); return o;
 }
 /* a small blurred copy of the outline, used as the shadow */
-const PADS = .16;
+const PADS = .2;
 function shadowOf(src, aspect){
   const h = 84, w = Math.max(16, Math.round(h * aspect)), c = canvasOf(w, h), x = c.getContext('2d', { willReadFrequently: true });
   x.drawImage(src, w * PADS / (1 + 2 * PADS), h * PADS / (1 + 2 * PADS), w / (1 + 2 * PADS), h / (1 + 2 * PADS));
   const im = x.getImageData(0, 0, w, h), d = im.data; let a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
-  for (let n = 0; n < 3; n++) [[1, w, h], [w, h, w]].forEach(([st, len, lines], k) => { const b = new Float32Array(a.length), r = 2;
+  for (let n = 0; n < 3; n++) [[1, w, h], [w, h, w]].forEach(([st, len, lines], k) => { const b = new Float32Array(a.length), r = 3;
     for (let l = 0; l < lines; l++) for (let i = 0; i < len; i++) { let s = 0; for (let j = -r; j <= r; j++) { const m = i + j; if (m >= 0 && m < len) s += a[k ? m * w + l : l * w + m]; } b[k ? i * w + l : l * w + i] = s / (2 * r + 1); } a = b; });
   for (let i = 0; i < a.length; i++) { d[i*4] = d[i*4+1] = d[i*4+2] = 0; d[i*4+3] = a[i]; }
   x.putImageData(im, 0, 0); return c;
@@ -1544,12 +1286,12 @@ async function sharpen(id){
   if (id) await swap(id); if (was) setTimeout(() => swap(was, 780), 700);
 }
 
-/* ---------- hangers: a wooden one for tops, a steel one with clips for bottoms ---------- */
+/* ---------- hangers: a wooden one for tops, a metal one with clips for bottoms ---------- */
 let hookTex = null;
 function hook(){
   const c = canvasOf(96, 192), x = c.getContext('2d'); x.lineCap = 'round';
   const path = () => { x.beginPath(); x.moveTo(48, 190); x.lineTo(48, 118); x.bezierCurveTo(48, 100, 84, 92, 84, 56); x.arc(48, 52, 36, .1, Math.PI * 1.03, true); x.stroke(); };
-  x.lineWidth = 11; x.strokeStyle = '#59635E'; path(); x.lineWidth = 7; x.strokeStyle = '#A0A69E'; path(); x.lineWidth = 2.5; x.strokeStyle = '#DCE0D8'; x.translate(-1.500, -1.500); path();
+  x.lineWidth = 11; x.strokeStyle = shade(KNOBS.metal, -.5); path(); x.lineWidth = 7; x.strokeStyle = KNOBS.metal; path(); x.lineWidth = 2.5; x.strokeStyle = shade(KNOBS.metal, .7); x.translate(-1.500, -1.500); path();
   return upload(c, true);
 }
 function hangerFor(it){
@@ -1557,12 +1299,12 @@ function hangerFor(it){
   if (k.pants) {
     const w = it.waist || [.26, .74], R = [w[0] - .05, -.075, w[1] + .05, .05], { w: cw, h: ch } = size(it), pw = (R[2] - R[0]) * cw, ph = (R[3] - R[1]) * ch;
     const c = canvasOf(S, S * ph / pw), x = c.getContext('2d'), cm = S / pw, X = u => (u - R[0]) * cw * cm, Y = v => (v - R[1]) * ch * cm, by = Y(0) - 3 * cm, mid = X(k.ax);
-    const steel = (y, r) => { const g = x.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, '#818A82'); g.addColorStop(.3, '#DCE0D8'); g.addColorStop(.6, '#A0A69E'); g.addColorStop(1, '#59635E'); return g; };
-    x.fillStyle = steel(by, .42 * cm); x.beginPath(); x.roundRect ? x.roundRect(X(w[0]) - .5 * cm, by - .42 * cm, X(w[1]) - X(w[0]) + cm, .84 * cm, .42 * cm) : x.rect(X(w[0]), by - .42 * cm, X(w[1]) - X(w[0]), .84 * cm); x.fill();
+    const shine = (...at) => { const g = x.createLinearGradient(...at); [[0, -.25], [.3, .7], [.6, 0], [1, -.5]].forEach(([p, v]) => g.addColorStop(p, shade(KNOBS.metal, v))); return g; };
+    x.fillStyle = shine(0, by - .42 * cm, 0, by + .42 * cm); x.beginPath(); x.roundRect ? x.roundRect(X(w[0]) - .5 * cm, by - .42 * cm, X(w[1]) - X(w[0]) + cm, .84 * cm, .42 * cm) : x.rect(X(w[0]), by - .42 * cm, X(w[1]) - X(w[0]), .84 * cm); x.fill();
     x.fillRect(mid - .3 * cm, by - 1.3 * cm, .6 * cm, 1.3 * cm);
     [w[0] + (w[1] - w[0]) * .13, w[1] - (w[1] - w[0]) * .13].forEach(u => { const cx = X(u), hw = 1.5 * cm, y0 = by - .9 * cm, y1 = Y(0) + 3.4 * cm;
       x.fillStyle = 'rgba(10,14,18,.35)'; x.fillRect(cx - hw - 2, y0 + 4, hw * 2 + 4, y1 - y0);
-      const g = x.createLinearGradient(cx - hw, 0, cx + hw, 0); g.addColorStop(0, '#78817A'); g.addColorStop(.25, '#DCE0D8'); g.addColorStop(.55, '#A0A69E'); g.addColorStop(1, '#59635E'); x.fillStyle = g; x.fillRect(cx - hw, y0, hw * 2, y1 - y0);
+      x.fillStyle = shine(cx - hw, 0, cx + hw, 0); x.fillRect(cx - hw, y0, hw * 2, y1 - y0);
       x.fillStyle = 'rgba(20,26,30,.35)'; x.fillRect(cx - hw, y0 + 1.7 * cm, hw * 2, .16 * cm); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(cx - hw, y0 + 1.86 * cm, hw * 2, .1 * cm); });
     return { over: upload(c, true), overRect: R, behind: false };
   }
@@ -1577,7 +1319,7 @@ function hangerFor(it){
   for (let i = 0; i < 26; i++) { x.beginPath(); arm(i / 26 * th * 1.1 + Math.sin(i * 9.1) * 2); x.lineWidth = 1 + (i * 7 % 3); x.strokeStyle = i % 3 ? 'rgba(110,70,30,.10)' : 'rgba(255,235,205,.16)'; x.stroke(); }
   x.lineWidth = .5 * cm; x.beginPath(); arm(.12 * cm); x.strokeStyle = 'rgba(255,244,224,.55)'; x.stroke();
   x.lineWidth = 1.1 * cm; x.beginPath(); arm(th * 1.02); x.strokeStyle = 'rgba(70,40,14,.42)'; x.stroke(); x.restore();
-  x.fillStyle = '#A0A69E'; x.fillRect(tx - .45 * cm, ty - 2, .9 * cm, .45 * cm);
+  x.fillStyle = shade(KNOBS.metal, -.12); x.fillRect(tx - .45 * cm, ty - 2, .9 * cm, .45 * cm);
   return { over: upload(c, true), overRect: R, behind: !g.clip };
 }
 
@@ -1592,11 +1334,12 @@ function paintFlat(only){
   poly(tone(paint.inside, -.12, -.3, T, y0), [L, T], [L + W, T], [x1, y0], [x0, y0]); poly(tone(paint.wood, -.25, 0, y1, T + H), [L, T + H], [L + W, T + H], [x1, y1], [x0, y1]);
   poly(tone(paint.inside, .1, -.2, T, T + H), [L, T], [x0, y0], [x0, y1], [L, T + H]); poly(tone(paint.inside, .1, -.2, T, T + H), [L + W, T], [x1, y0], [x1, y1], [L + W, T + H]);
   x.fillStyle = tone(paint.inside, .06, -.14, y0, y1); x.fillRect(x0, y0, x1 - x0, y1 - y0);
-  x.strokeStyle = 'rgba(30,25,20,.085)'; x.lineWidth = k; for (let u = -geo.wide / 2 + KNOBS.wallPanels; u < geo.wide / 2; u += KNOBS.wallPanels) { const p = project(u, 0, -DEPTH)[0] * k; x.beginPath(); x.moveTo(p, y0); x.lineTo(p, y1); x.stroke(); }
+  x.strokeStyle = 'rgba(60,45,25,.16)'; x.lineWidth = k; const bw = Math.max(4, KNOBS.wallPanels); for (let u = bw / 2 - bw * Math.ceil(geo.wide / 2 / bw); u < geo.wide / 2; u += bw) { if (u <= -geo.wide / 2) continue;  const p = project(u, 0, -DEPTH)[0] * k; x.beginPath(); x.moveTo(p, y0); x.lineTo(p, y1); x.stroke(); }
   if (only === 0) {
     const [, a] = project(0, SHELF_Y + SHELF_T, -4), [, b] = project(0, SHELF_Y, -4), sb = project(-geo.wide / 2, SHELF_Y, -DEPTH), sf = project(-geo.wide / 2, SHELF_Y, -4), rod = project(0, ROD_Y, ROD_Z)[1] * k;
     poly(shade(paint.wood, -.12), [sf[0] * k, sf[1] * k], [(geo.w - sf[0]) * k, sf[1] * k], [(geo.w - sb[0]) * k, sb[1] * k], [sb[0] * k, sb[1] * k]); x.fillStyle = shade(paint.wood, .12); x.fillRect(L, a * k, W, (b - a) * k);
-    const g = x.createLinearGradient(0, rod - 6 * k, 0, rod + 6 * k); g.addColorStop(0, '#A0A69E'); g.addColorStop(.35, '#DCE0D8'); g.addColorStop(1, '#59635E'); x.fillStyle = g; const end = project(-geo.railHalf, ROD_Y, ROD_Z)[0]; x.fillRect(end * k, rod - 4 * k, (geo.w - 2 * end) * k, 8 * k);
+    const g = x.createLinearGradient(0, rod - 6 * k, 0, rod + 6 * k); g.addColorStop(0, shade(KNOBS.metal, -.2)); g.addColorStop(.35, shade(KNOBS.metal, .7)); g.addColorStop(1, shade(KNOBS.metal, -.5)); x.fillStyle = g; const e = project(-geo.wide / 2, ROD_Y, ROD_Z)[0]; x.fillRect(e * k, rod - 4 * k, (geo.w - 2 * e) * k, 8 * k);
+    [e, geo.w - e - 5].forEach(u => x.fillRect(u * k, rod - 8 * k, 5 * k, 16 * k));       // the sockets on the walls
   }
   if (only === 1) {
     const r = Math.min(41, geo.wide * .43), P = (u, v) => project(u, v, -DEPTH + 1).slice(0, 2).map(n => n * k), arch = () => { x.beginPath(); x.moveTo(...P(-r, 0)); x.lineTo(...P(-r, 151 - r)); x.arc(...P(0, 151 - r), P(r, 0)[0] - P(0, 0)[0], Math.PI, 0); x.lineTo(...P(r, 0)); };
@@ -1611,7 +1354,7 @@ function renderFlat(draw){
     x.save(); x.setTransform(dpr, 0, 0, dpr, 0, 0); if (!free) { opening(x, 1); x.clip(); }
     x.translate(px, py); x.rotate(-(m.al * .5 + m.a * .5 + lean) * rad); const cos = Math.max(.16, Math.cos(m.turn * rad));
     const put = (t, r, alpha) => { x.globalAlpha = clamp(alpha, 0, 1); x.drawImage(t, (r[0] - a.ax) * w * k * cos, (r[1] * h + a.top) * k, (r[2] - r[0]) * w * k * cos, (r[3] - r[1]) * h * k); };
-    if (tx.shadow) { x.save(); x.translate(-5 * s, 4 * s); put(tx.shadow, [-PADS, -PADS, 1 + PADS, 1 + PADS], m.alpha * KNOBS.shadows * .7); x.restore(); }
+    if (tx.shadow) { x.save(); x.translate(-5 * s, 4 * s); put(tx.shadow, [-PADS, -PADS, 1 + PADS, 1 + PADS], m.alpha * KNOBS.shadows * .55); x.restore(); }
     if (m.hang > .01 && hasHanger(it)) { x.globalAlpha = clamp(m.alpha * m.hang, 0, 1); x.drawImage(hookTex, -2.3 * k * .5, -2.4 * k, 4.6 * k * .5, 9.2 * k); if (tx.over && tx.behind) put(tx.over, tx.overRect, m.alpha * m.hang); }
     if (tx.tex) put(view === 'outfit' && T.main && tx.worn || tx.tex, [0, 0, 1, 1], m.alpha);
     if (tx.over && !tx.behind && m.hang > .01) put(tx.over, tx.overRect, m.alpha * m.hang);
@@ -1847,18 +1590,18 @@ let openDay = null;                                             // the day or lo
 const dayIds = (date, log = wornLog()) => { const s = []; log.forEach(o => { if (o.date === date) o.ids.forEach(id => { if (!s.includes(id) && find(id)) s.push(id); }); }); return s; };
 /* a line that sags between two hooks, as a fraction of its width */
 const sag = (t, deep) => deep * 4 * t * (1 - t);
-function rope(w, deep){ const p = [...Array(21)].map((_, i) => `${i ? 'L' : 'M'}${(i / 20 * w).toFixed(1)} ${(4 + sag(i / 20, deep)).toFixed(1)}`).join(''); return `<svg class="rope" width="${w}" height="${deep + 10}" aria-hidden="true"><path d="${p}" stroke="rgba(40,28,14,.28)" stroke-width="2.4" transform="translate(-2 3)"/><path d="${p}" stroke="#C9B48F" stroke-width="2.6"/><path d="${p}" stroke="#8f7a55" stroke-width="2.6" stroke-dasharray="2 3.4" opacity=".55"/></svg>`; }
+function rope(w, deep){ const p = [...Array(21)].map((_, i) => `${i ? 'L' : 'M'}${(i / 20 * w).toFixed(1)} ${(4 + sag(i / 20, deep)).toFixed(1)}`).join(''); return `<svg class="rope" width="${w}" height="${deep + 10}" aria-hidden="true"><path d="${p}" stroke="rgba(40,28,14,.28)" stroke-width="2.4" transform="translate(-2 3)"/><path d="${p}" stroke="${shade(paint.wood, .25)}" stroke-width="2.6"/><path d="${p}" stroke="${shade(paint.wood, -.3)}" stroke-width="2.6" stroke-dasharray="2 3.4" opacity=".55"/></svg>`; }
 const pegs = '<i class="peg"></i><i class="peg"></i>';
 
 function showDiary(){
-  const box = $('#diary'), W = geo.ow, H = geo.oh; box.scrollTop = 0; document.querySelectorAll('#pages button').forEach(b => { b.classList.toggle('on', b.dataset.page === page); b.setAttribute('aria-pressed', b.dataset.page === page); });
+  const box = $('#diary'), W = geo.ow, H = geo.oh; box.scrollTop = 0; document.querySelectorAll('#pages button').forEach(b => { b.classList.toggle('on', b.dataset.page === page); b.setAttribute('aria-pressed', b.dataset.page === page); }); $('#pages').style.setProperty('--at', ['days', 'looks', 'numbers'].indexOf(page));
   if (!month) { const n = new Date(); month = new Date(n.getFullYear(), n.getMonth(), 1); }
   ({ days: showDays, looks: showLooks, numbers: showNumbers })[page](box, W, H); setHead();
 }
 function showDays(box, W, H){
-  const y = month.getFullYear(), m = month.getMonth(), first = month.getDay(), n = new Date(y, m + 1, 0).getDate(), weeks = Math.ceil((first + n) / 7), log = wornLog(), now = today(), pad0 = geo.phone ? 0 : geo.narrow ? 4 : 30, w = Math.min(W - pad0 * 2, 1080), side = geo.phone ? 16 : 0, cw = (w - side * 2) / 7,
-    wall = geo.phone ? [Math.round(project(0, HIGH, -DEPTH)[1] - geo.top) - 6, Math.round(geo.oy - project(0, 0, -DEPTH)[1]) - 10] : [0, 0], rh = clamp((H - 14 - wall[0] - wall[1]) / weeks, geo.phone ? 66 : 84, geo.phone ? 150 : 210), deep = Math.min(12, rh * .1), at = c => (side + (c + .5) * cw) / w;      // on a phone the lines keep to the back wall
-  box.style.paddingTop = geo.phone ? wall[0] + 'px' : '';
+  const y = month.getFullYear(), m = month.getMonth(), first = month.getDay(), n = new Date(y, m + 1, 0).getDate(), weeks = Math.ceil((first + n) / 7), log = wornLog(), now = today(), w = geo.phone ? W : geo.wide * project(0, 0, -DEPTH)[2], side = geo.phone ? 16 : 0, cw = (w - side * 2) / 7,
+    wall = [Math.round(project(0, HIGH, -DEPTH)[1] - geo.top) + (geo.phone ? -6 : 6), Math.round(geo.oy - project(0, 0, -DEPTH)[1]) - 10], rh = clamp((H - 14 - wall[0] - wall[1]) / weeks, geo.phone ? 66 : 84, geo.phone ? 150 : 210), deep = Math.min(12, rh * .1), at = c => (side + (c + .5) * cw) / w;      // the lines run from corner to corner of the back wall
+  box.style.paddingTop = wall[0] + 'px';
   box.innerHTML = [...Array(weeks)].map((_, r) => `<div class="week" style="height:${rh}px;width:${w}px">${rope(w, deep)}${[...Array(7)].map((_, c) => {
     const d = r * 7 + c - first + 1; if (d < 1 || d > n) return ''; const key = `${y}-${pad(m + 1)}-${pad(d)}`, ids = dayIds(key, log), top = 4 + sag(at(c), deep), later = key > now;
     return `<button class="dayb ${ids.length ? 'full' : ''} ${key === now ? 'now' : ''}" data-day="${key}" ${later ? 'disabled' : ''} style="left:${side + c * cw}px;width:${cw}px;top:${top}px;height:${rh - top - 2}px" aria-label="${say(dayOf(key), { weekday: 'long', month: 'long', day: 'numeric' })}${ids.length ? ', ' + ids.map(id => find(id).name).join(', ') : ''}"><b>${d}</b>${geo.phone && !ids.length && !later ? '<i class="peg lone"></i>' : ''}${ids.length ? pegs + `<canvas data-ids="${ids}"></canvas>` : ''}</button>`; }).join('')}</div>`).join('');
@@ -1866,14 +1609,14 @@ function showDays(box, W, H){
 }
 function showLooks(box, W, H){
   const looks = store.list('looks').map(l => ({ ...l, ids: l.ids.filter(find) })).filter(l => l.ids.length > 1).reverse(), per = geo.narrow ? (W > 600 ? 4 : 3) : 6, w = Math.min(W - 16, 1080), cw = w / per, rh = clamp(cw * 1.75, 150, Math.max(190, H * .58)), lines = Math.max(1, Math.ceil(looks.length / per));
-  box.style.paddingTop = geo.phone ? '26px' : ''; box.innerHTML = [...Array(lines)].map((_, r) => `<div class="week" style="height:${rh}px;width:${w}px">${rope(w, 12)}${looks.slice(r * per, r * per + per).map((l, c) => { const top = 4 + sag((c + .5) / per, 12); return `<button class="dayb full look" data-look="${l.id}" style="left:${c * cw}px;width:${cw}px;top:${top}px;height:${rh - 18}px" aria-label="${l.ids.map(id => find(id).name).join(', ')}">${pegs}<canvas data-ids="${l.ids}"></canvas></button>`; }).join('')}</div>`).join('')
+  box.style.paddingTop = (geo.phone ? 26 : Math.round(project(0, HIGH, -DEPTH)[1] - geo.top) + 6) + 'px'; box.innerHTML = [...Array(lines)].map((_, r) => `<div class="week" style="height:${rh}px;width:${w}px">${rope(w, 12)}${looks.slice(r * per, r * per + per).map((l, c) => { const top = 4 + sag((c + .5) / per, 12); return `<button class="dayb full look" data-look="${l.id}" style="left:${c * cw}px;width:${cw}px;top:${top}px;height:${rh - 18}px" aria-label="${l.ids.map(id => find(id).name).join(', ')}">${pegs}<canvas data-ids="${l.ids}"></canvas></button>`; }).join('')}</div>`).join('')
     + (looks.length ? '' : `<div class="none"><div class="pill"><button class="main" data-go="outfit">Keep a look from the mirror</button></div></div>`);
   box.querySelectorAll('canvas').forEach(c => drawFigure(c, c.dataset.ids.split(','), cw - 10, rh - 30));
 }
 function showNumbers(box, W, H){
   const all = [...items], used = all.filter(it => it.worn), most = [...used].sort((a, b) => b.worn - a.worn).slice(0, 5), old = moth.list().slice(0, 5), top = Math.max(1, ...all.map(it => it.worn || 0)), paid = all.filter(it => it.price && it.worn).sort((a, b) => a.price / a.worn - b.price / b.worn);
   const strip = [...all].sort(byColour), line = (its, tail) => `<div class="week five">${rope(Math.min(W - 40, 620), 12)}${its.map((it, i) => `<button class="dayb full" data-piece="${it.id}" style="left:${i * 20}%;width:20%;top:${4 + sag((i + .5) / 5, 12)}px;height:128px" aria-label="${esc(it.name)}">${pegs}<canvas data-ids="${it.id}"></canvas><em>${tail(it)}</em></button>`).join('')}</div>`;
-  box.style.paddingTop = geo.phone ? '20px' : ''; box.innerHTML = `<div class="nums"><section><h2><b>${used.length}</b> of ${all.length} worn</h2><div class="code" role="img" aria-label="Every piece as a stripe of its colour. Taller means worn more.">${strip.map(it => `<button data-piece="${it.id}" tabindex="-1" aria-hidden="true" style="--h:${(it.worn ? 34 + 66 * it.worn / top : 16).toFixed(0)}%;--c:${it.color}"></button>`).join('')}</div></section>
+  box.style.paddingTop = (geo.phone ? 20 : Math.round(project(0, HIGH, -DEPTH)[1] - geo.top)) + 'px'; box.innerHTML = `<div class="nums"><section><h2><b>${used.length}</b> of ${all.length} worn</h2><div class="code" role="img" aria-label="Every piece as a stripe of its colour. Taller means worn more.">${strip.map(it => `<button data-piece="${it.id}" tabindex="-1" aria-hidden="true" style="--h:${(it.worn ? 34 + 66 * it.worn / top : 16).toFixed(0)}%;--c:${it.color}"></button>`).join('')}</div></section>
     ${most.length ? `<section><h2>Most worn</h2>${line(most, it => it.worn)}</section>` : ''}<section><h2>Waiting longest</h2>${line(old, it => it.worn ? daysSince(it) > 9000 ? it.worn : daysSince(it) + ' d' : 'never')}</section>
     ${paid.length ? `<section><h2>Cost per wear</h2>${line(paid.slice(0, 5), it => cash(it.price / it.worn))}</section>` : ''}</div>`;
   box.querySelectorAll('canvas').forEach(c => { const w = Math.min(W - 40, 620) / 5; drawFigure(c, [c.dataset.ids], w - 8, 92); });
@@ -1921,31 +1664,29 @@ const isEmpty = () => ready && !items.length;
 
 /* spread the hangers along the rail */
 function layoutRail(){
-  const list = onRail(), n = list.length, k = CAM / (CAM - ROD_Z), room = geo.wide / k;
-  geo.railHalf = Math.max(1, geo.wide / 2 - KNOBS.railInset);
-  const safeHalf = Math.max(0, geo.railHalf - Math.min(20, geo.railHalf * .25));
+  const list = onRail(), n = list.length, k = CAM / (CAM - ROD_Z), room = geo.reach * 2;
   const most = 39 * KNOBS.spacing, least = 17 * KNOBS.spacing;
-  geo.pitch = clamp(safeHalf * 2 / Math.max(1, n - 1), least, most);
-  geo.overflow = (n - 1) * geo.pitch > safeHalf * 2 + .01;
-  const centred = geo.overflow && TOUCH, pad = centred ? room / 2 : room / 2 - safeHalf, full = geo.overflow ? (n - 1) * geo.pitch + pad * 2 : room;
+  geo.pitch = clamp(room / Math.max(1, n - 1), least, most);
+  geo.overflow = (n - 1) * geo.pitch > room + .01;
+  const centred = geo.overflow && TOUCH, from = centred ? 0 : -geo.reach, more = geo.overflow ? (n - 1) * geo.pitch - (centred ? 0 : room) : 0;      // more = how far there is to scroll, in cm
   geo.railPx = k * geo.s;
-  const track = $('#track'); track.style.width = Math.max(geo.w, Math.round(full * geo.railPx + geo.post * 2)) + 'px';
+  const track = $('#track'); track.style.width = Math.round(geo.w + more * geo.railPx) + 'px';
   list.forEach((it, i) => {
-    const slot = geo.overflow ? pad + i * geo.pitch - room / 2 : (i - (n - 1) / 2) * geo.pitch;
+    const slot = geo.overflow ? from + i * geo.pitch : (i - (n - 1) / 2) * geo.pitch;
     simFor(it).want = slot;
     const el = hits.get(it.id); if (!el) return;
     const w = Math.max(40, geo.pitch * geo.railPx), top = project(0, ROD_Y + 3, ROD_Z)[1] - geo.top, { h } = size(it);
     el.style.left = Math.round(geo.ox + slot * geo.railPx - w / 2) + 'px'; el.style.width = w + 'px'; el.style.top = top + 'px'; el.style.height = Math.round((h + 14) * geo.railPx) + 'px';
   });
   // nothing in the closet yet: five empty hangers wait on the rail
-  BARE.forEach((it, i) => { simFor(it).want = (i - 2) * Math.min(26, safeHalf / 2); }); $('#firstTag').style.top = project(0, ROD_Y - 12, ROD_Z)[1] + 'px';
+  BARE.forEach((it, i) => { simFor(it).want = (i - 2) * Math.min(26, room / 4); }); $('#firstTag').style.top = project(0, ROD_Y - 12, ROD_Z)[1] + 'px';
   // caps along the shelf, shoes along the floor. When there are too many to fit, they slide along as you scroll
   let slidePx = 0;
   [['shelf', 27, 22, SHELF_Y + SHELF_T, -13], ['floor', 42, 30, 0, -12]].forEach(([where, gap, tight, y, z]) => {
-    const set = items.filter(it => spot(it) === where && shown(it)), kk = CAM / (CAM - z), wide = geo.wide / kk - 34, fit = Math.min(gap, wide / Math.max(1, set.length - 1));
-    const over = set.length > 1 && fit < tight, p = over ? tight + 3 : fit, extra = over ? (set.length - 1) * p - wide : 0;
+    const set = items.filter(it => spot(it) === where && shown(it)), kk = CAM / (CAM - z), wide = geo.wide - (where === 'shelf' ? 27 : 40), fit = Math.min(gap, wide / Math.max(1, set.length - 1));
+    const over = set.length > 1 && fit < tight, p = over ? wide / Math.max(1, Math.floor(wide / tight)) : fit, extra = over ? (set.length - 1) * p - wide : 0;
     const x0 = over ? -wide / 2 : geo.narrow ? -(set.length - 1) / 2 * p : Math.max(-wide / 2, -(set.length - 1) / 2 * p);
-    geo[where] = { extra, px: kk * geo.s }; slidePx = Math.max(slidePx, extra * kk * geo.s);
+    geo[where] = { extra, px: kk * geo.s, half: wide / 2, p }; slidePx = Math.max(slidePx, extra * kk * geo.s);
     set.forEach((it, i) => { const m = simFor(it); m.want = x0 + i * p; m.homeY = y; m.homeZ = z;
       const el = hits.get(it.id); if (!el) return; const { w, h } = size(it), [px, py, s] = project(m.want, y, z), bw = Math.max(44, Math.min(w, p * 1.0) * s);
       Object.assign(el.style, { left: px - bw / 2 + 'px', width: bw + 'px', top: py - h * s - geo.top + 'px', height: Math.max(44, h * s) + 'px' }); });
@@ -1967,26 +1708,27 @@ function target(it, i, rail){
   const base = (m.slot === null ? m.want || 0 : m.slot) - (k === 'rail' ? scrollCm() : slideCm(k));
   if (k === 'rail') {
     T.y = ROD_Y; T.z = ROD_Z; T.x = base; T.order = 100 + (rail.pos.get(it.id) ?? 50);
-    T.turn = KNOBS.turnAngle - Math.atan(base / (CAM - ROD_Z)) / rad * .9;           // allow for where you stand
-  } else { T.x = base; T.order = k === 'floor' ? 300 + i : 40 + i; T.turn = k === 'shelf' ? (i % 2 ? -13 : 15) : 0; }
+    T.x = squeeze(base); if (buried(base)) T.alpha = 0;
+    T.turn = KNOBS.turnAngle - Math.atan(T.x / (CAM - ROD_Z)) / rad * .9;           // allow for where you stand
+
+  } else { T.x = squeeze(base, geo[k].half, 4); if (Math.abs(base) - geo[k].half > geo[k].p * .4) T.alpha = 0; T.order = k === 'floor' ? 300 + i : 40 + i; T.turn = k === 'shelf' ? (i % 2 ? -13 : 15) : 0; }
   if (it.bare) { T.alpha = isEmpty() ? 1 : 0; if (it.id === '_hanger2') { T.turn = 8; T.z += 8; T.order = 400; } return T; }
-  if (!shown(it)) { T.alpha = 0; T.x = base; }
+  if (!shown(it)) T.alpha = 0;
   if (current) {
     if (it.id === current) return detailTarget(it, T);
     if (k === 'rail') { const d = (rail.pos.get(it.id) ?? 0) - rail.cur; T.x += (d < 0 ? -1 : 1) * (geo.wide * .5); }
     T.alpha = 0; return T;
   }
+  const facing = o => clamp(o.x, -o.room, o.room);                          // a piece facing you turns inside the wardrobe, clear of the walls
   if (hovered === it.id) {
-    T.turn = 0; T.scale = k === 'rail' ? KNOBS.hoverGrow : 1.12; T.z += k === 'rail' ? 14 : 3; T.order = 500;
+    T.turn = 0; T.scale = k === 'rail' ? KNOBS.hoverGrow : 1.12; T.z += k === 'rail' ? 14 : 3; T.order = 500; T.alpha = 1;
+    if (k === 'rail') T.x = facing({ x: base, room: Math.max(0, geo.wide / 2 - size(it).w * .56 - 1) });
   } else if (k === 'rail' && rail.hov >= 0 && rail.pos.has(it.id)) {        // neighbours slide along to make room
-    const d = rail.pos.get(it.id) - rail.hov, h = size(find(hovered)).w, need = Math.max(0, h * .5 + 11 - geo.pitch);
-    m.shift = Math.sign(d) * need * ([0, 1, .86, .66, .45, .25][Math.abs(d)] || 0); T.x += m.shift;
+    const d = rail.pos.get(it.id) - rail.hov, h = size(find(hovered)).w, need = Math.max(0, h * .5 + 11 - geo.pitch), far = [0, 1, .86, .66, .45, .25][Math.abs(d)] || 0;
+    const hb = (sims.get(hovered).slot ?? 0) - scrollCm(), pulled = facing({ x: hb, room: Math.max(0, geo.wide / 2 - h * .56 - 1) }) - hb;      // how far the facing piece had to step in from the wall
+    const x = base + Math.sign(d) * need * far + (Math.sign(pulled) === Math.sign(d) ? pulled * far : 0); T.x = squeeze(x); T.alpha = shown(it) && !buried(x) ? 1 : 0;
   }
-  if (k === 'rail') {  // keep the visible hooks supported by the physical rod
-    const margin = Math.min(8, geo.railHalf * .2);
-    const fade = clamp((geo.railHalf - Math.abs(T.x)) / Math.max(1, margin), 0, 1);
-    T.alpha *= fade;
-  }
+  m.shift = T.x - base;
   return T;
 }
 function detailTarget(it, T){
@@ -2102,7 +1844,7 @@ function tick(now){
     const T = target(it, i, rail), r = CALM ? 1 : .15;
     if (m.fresh) { m.x = T.x; m.y = T.y; m.z = T.z; m.scale = T.scale; m.turn = m.low = T.turn; m.hang = T.hang; m.fresh = false; }
     // while a piece rides the rail it must follow your scrolling exactly, so only the offset glides
-    const where = spot(it), home = view !== 'rail' || it.bare ? 0 : where === 'rail' ? m.slot - scrollCm() : -slideCm(where); m.x += home - (m.home ?? home); m.home = home;
+    const where = spot(it), home = view !== 'rail' || it.bare ? 0 : where === 'rail' ? squeeze(m.slot - scrollCm()) : -slideCm(where); m.x += home - (m.home ?? home); m.home = home;
     ['x', 'y', 'z'].forEach(k => ease(m, k, T[k], r)); ease(m, 'scale', T.scale, r); ease(m, 'alpha', T.alpha, T.alpha > m.alpha ? .16 : .24); ease(m, 'hang', T.hang, .22);
     ease(m, 'turn', T.turn, CALM ? 1 : .055 + .095 * movement); ease(m, 'low', m.turn, CALM ? 1 : .17);                      // the hem turns a moment after the shoulders
     const lean = T.lean || 0;
@@ -2113,8 +1855,9 @@ function tick(now){
     const el = hits.get(it.id); if (el && where !== 'rail' && view === 'rail') el.style.transform = `translateX(${(scroller.scrollLeft - slideCm(where) * geo[where].px).toFixed(1)}px)`;
     if (el && where === 'rail') {        // the piece facing you can be tapped across its whole width, so it doesn't flicker as you move over it
       const sh = (m.shift || 0) * geo.railPx, on = hovered === it.id, k = on ? Math.max(1, size(it).w * .92 / geo.pitch) : 1;
-      el.style.transform = `translateX(${sh.toFixed(1)}px) scaleX(${k.toFixed(2)})`; el.style.zIndex = on ? 2 : ''; el.style.pointerEvents = view === 'rail' && T.alpha < .035 ? 'none' : '';
+      el.style.transform = `translateX(${sh.toFixed(1)}px) scaleX(${k.toFixed(2)})`; el.style.zIndex = on ? 2 : '';
     }
+    if (el && view === 'rail' && !current) { const off = T.alpha ? '' : 'none'; if (el.style.pointerEvents !== off) el.style.pointerEvents = off; }      // what's hidden at the end of the rod can't be tapped
     const reach = (size(it).w * m.scale * .75 + 30) * geo.s * 1.2, px = geo.ox + m.x * geo.s * CAM / (CAM - m.z);        // skip what's out of sight
     if (tx && m.alpha > .004 && px > -reach && px < geo.w + reach) draw.push({ it, m, T, tx, lean, order: it.id === front && T.order < 500 ? T.order + 450 : T.order });
   });
@@ -2145,12 +1888,14 @@ function render(draw){
   const front1 = d => gl.uniform4f(u.uShape, d.shape[0], 1, d.shape[1], d.shape[2]);
   const PADR = [-PADS, -PADS, 1 + PADS, 1 + PADS];
   inside();
+  gl.blendEquation(gl.MAX);                     // where shadows overlap they stay one soft shadow instead of adding up to black
   draw.forEach(d => { // shadows on the back wall first
     setup(d); front1(d); gl.uniform1f(u.uShadow, 1);
     const cap = spot(d.it) === 'shelf' && view === 'rail' && current !== d.it.id;        // a cap's shadow stops at the shelf
     if (cap) { const y = project(0, SHELF_Y + SHELF_T, -4)[1]; gl.scissor(Math.round(geo.post * dpr), Math.round((geo.h - y) * dpr), Math.round(geo.ow * dpr), Math.round((y - geo.top) * dpr)); } else inside();
     const low = spot(d.it) === 'floor'; gl.uniform2f(u.uCast, cap ? .20 : low ? .12 : .30, cap ? .02 : low ? .55 : .30); gl.uniform4f(u.uLight, 1, 0, d.m.alpha * KNOBS.shadows * (current === d.it.id ? .6 : 1), 1); if (d.tx.shadow) sheet(d.tx.shadow, PADR);
   });
+  gl.blendEquation(gl.FUNC_ADD);
   draw.forEach(d => {
     const { it, m, T, tx } = d; setup(d);
     if (current === it.id || front === it.id) { gl.disable(gl.SCISSOR_TEST); curve(false); } else inside();
@@ -2208,12 +1953,15 @@ function build(){
   if (!captionId || !find(captionId)) captionId = null; setCaption(captionId || (order()[0] || {}).id); $('#firstTag').hidden = items.length > 0; app.classList.toggle('is-bare', !items.length); if (view === 'diary') showDiary();
   wake();
 }
+/* the row of kinds fades at an end only when there's more to see there */
+function fitFilters(){ const b = $('#filters'), most = b.scrollWidth - b.clientWidth; b.classList.toggle('more', most > 1); b.classList.toggle('past', b.scrollLeft > 4); b.classList.toggle('end', b.scrollLeft > most - 4); }
+$('#filters').addEventListener('scroll', fitFilters, { passive: true });
 function applyFilter(){
   const used = CATS.filter(c => items.some(it => it.cat === c)); if (filter !== 'All' && !used.includes(filter)) filter = 'All';
   $('#filters').innerHTML = ['All', ...used].map(c => `<button class="chip ${c === filter ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('');
-  const on = $('#filters .on'), bar = $('#filters');
-  if (on) { const x = on.getBoundingClientRect().left - bar.getBoundingClientRect().left + bar.scrollLeft;
-    bar.scrollLeft = filter === 'All' ? 0 : Math.max(0, x - (bar.clientWidth - on.offsetWidth) / 2); } // keep the chosen chip in view
+  const on = $('#filters .on'), bar = $('#filters');      // keep the chosen word in view
+  if (on) bar.scrollLeft = filter === 'All' ? 0 : on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+  fitFilters();
   items.forEach(it => { const el = hits.get(it.id); if (el) el.hidden = !shown(it); });
   $('#railTools').hidden = !items.length;
 }
@@ -2329,7 +2077,8 @@ const VIEWS = ['rail', 'outfit', 'diary'];
 function setView(v){
   if (!VIEWS.includes(v)) v = 'rail'; if (current) { sharpen(null); current = front = null; app.classList.remove('is-detail'); }
   const was = view; view = v; hovered = null; VIEWS.forEach(k => app.classList.toggle('is-' + k, k === v)); document.querySelectorAll('.dock [data-view]').forEach(b => { b.classList.toggle('on', b.dataset.view === v); b.setAttribute('aria-current', b.dataset.view === v); });
-  if (v !== 'rail' && query) { setQuery(''); applyFilter(); } if (v === 'outfit') buildOutfit(); else if (v === 'diary') { wearDay = null; showDiary(); } else { wearDay = null; layoutRail(); faceMiddle(); }
+  if (v !== 'rail' && query) { setQuery(''); applyFilter(); } if (v === 'outfit') buildOutfit(); else if (v === 'diary') { wearDay = null; showDiary(); } else { wearDay = null; layoutRail(); faceMiddle(); fitFilters(); }
+  $('#roomsNav').style.setProperty('--at', VIEWS.indexOf(v));
   if (ready && !painted.has(VIEWS.indexOf(v))) { paintRoom(VIEWS.indexOf(v)); wake(); }
   const dir = Math.sign(VIEWS.indexOf(v) - VIEWS.indexOf(was)); if (dir && !CALM && ready) $('#rooms').animate([{ transform: `translateX(${dir * 26}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
   sims.forEach(m => { m.home = undefined; }); store.set('view', v); setHead(); moth.pick(); wake();
@@ -2446,45 +2195,8 @@ $('#paints').addEventListener('click', e => { const b = e.target.closest('[data-
 function setPaint(name){
   const was = paint; paint = PAINTS[name] || paint; dress(); if (was === paint) return; paintRooms(); [...items, ...BARE].forEach(it => { const t = texs.get(it.id); if (t && t.over) { drop(t.over); Object.assign(t, hangerFor(it)); } }); wake();
 }
-
-function controlRGB(c){ return Array.isArray(c) ? c : rgb(c); }
-function controlMix(a,b,t){ const x=controlRGB(a), y=controlRGB(b); return x.map((v,i)=>Math.round(v+(y[i]-v)*t)); }
-const controlHex = c => '#' + controlRGB(c).map(v=>v.toString(16).padStart(2,'0')).join('');
-function controlLuma(c){ return controlRGB(c).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0); }
-function controlContrast(a,b){ const x=controlLuma(a),y=controlLuma(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
-function controlForeground(bg,preferred){
-  if(controlContrast(bg,preferred)>=4.5)return controlRGB(preferred);
-  return controlRGB(controlContrast(bg,'#FFF9EF')>=controlContrast(bg,'#201C18')?'#FFF9EF':'#201C18');
-}
-function dressControls(frame){
-  const outer=paint.outside, inside=paint.inside;
-  const paper=controlMix(controlMix('#F4EEDF',inside,.36),outer,.045);
-  const uiInk=controlMix('#2B2420',outer,.14), uiSoft=controlMix(uiInk,paper,.22);
-  const top=controlMix(paper,'#FFFFFF',.24), bottom=controlMix(paper,outer,.085);
-  const frameInk=controlForeground(frame,paint.text);
-  // Lift dark colours or deepen light ones a little. Choose readable text on the selected surface.
-  let selected=controlLuma(frame)<.30?controlMix(outer,paper,.17):controlMix(outer,uiInk,.16);
-  let selectedInk=controlForeground(selected,frameInk);
-  // Keep even the lightest/darkest end of the shallow gradient readable.
-  const lighten=controlContrast(selected,'#201C18')>controlContrast(selected,'#FFF9EF');
-  if(controlContrast(selected,selectedInk)<4.5){selected=controlMix(selected,lighten?'#FFFFFF':'#000000',.10); selectedInk=controlForeground(selected,selectedInk);}
-  let selectedTop=controlMix(selected,paper,.06), selectedBottom=controlMix(selected,uiInk,.045);
-  if(controlContrast(selectedTop,selectedInk)<4.5)selectedTop=selected;
-  if(controlContrast(selectedBottom,selectedInk)<4.5)selectedBottom=selected;
-  const vars={
-    '--ink':controlHex(uiInk),'--soft':controlHex(uiSoft),'--paper':controlHex(controlMix(paper,'#FFFFFF',.10)),
-    '--pill':controlHex(paper),'--control-cream':controlHex(paper),
-    '--ui-top':controlHex(top),'--ui-bottom':controlHex(bottom),
-    '--ui-selected':controlHex(selected),'--ui-selected-top':controlHex(selectedTop),'--ui-selected-bottom':controlHex(selectedBottom),
-    '--ui-selected-ink':controlHex(selectedInk),'--ui-nav-active':controlHex(controlMix(paper,outer,.15)),
-    '--ui-done':controlHex(controlMix(paper,outer,.20)),'--control-green':controlHex(selected),
-    '--on':controlHex(frameInk),'--ui-ink-rgb':uiInk.join(','),'--ui-frame-rgb':frameInk.join(',')
-  };
-  Object.entries(vars).forEach(([k,v])=>rootStyle.setProperty(k,v));
-}
-
 function dress(){                                               // the words, doors and browser bar follow the paint
-  const [r, g, b] = rgb(paint.outside), dim = [r, g, b].map(v => Math.round(v * .93)); rootStyle.setProperty('--paint', `rgb(${dim})`); rootStyle.setProperty('--out', paint.outside); rootStyle.setProperty('--in', paint.inside); rootStyle.setProperty('--on', paint.text); rootStyle.setProperty('--wood', paint.wood); dressControls(dim);
+  const [r, g, b] = rgb(paint.outside), dim = [r, g, b].map(v => Math.round(v * .93)); rootStyle.setProperty('--paint', `rgb(${dim})`); rootStyle.setProperty('--out', paint.outside); rootStyle.setProperty('--in', paint.inside); rootStyle.setProperty('--on', paint.text); [['wood', paint.wood], ['wood-hi', shade(paint.wood, .55)], ['wood-lo', shade(paint.wood, -.4)], ['metal', KNOBS.metal], ['metal-hi', shade(KNOBS.metal, .7)], ['metal-lo', shade(KNOBS.metal, -.45)], ['lift', KNOBS.buttonDepth]].forEach(([k, v]) => rootStyle.setProperty('--' + k, v));
   $('meta[name=theme-color]').content = '#' + dim.map(v => v.toString(16).padStart(2, '0')).join(''); document.querySelectorAll('[data-paint]').forEach(b => { const on = PAINTS[b.dataset.paint] === paint; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
 function mothWord(){ $('#menu [data-act=moth]').textContent = moth.on ? 'Moth on' : 'Moth off'; }
@@ -2546,7 +2258,7 @@ async function swapCloset(){
 
 /* ---------- start ---------- */
 let resizeT = 0;
-function onResize(){ measure(); paintRooms(); if (view === 'outfit') buildOutfit(); if (view === 'diary') showDiary(); faceMiddle(); if (draft) drawPreview(); wake(); }
+function onResize(){ measure(); fitFilters(); paintRooms(); if (view === 'outfit') buildOutfit(); if (view === 'diary') showDiary(); faceMiddle(); if (draft) drawPreview(); wake(); }
 addEventListener('resize', () => { if (draft && /INPUT/.test(document.activeElement.tagName)) return; clearTimeout(resizeT); resizeT = setTimeout(onResize, 120); });
 addEventListener('visibilitychange', () => { if (!document.hidden && ready) { setHead(); if (view === 'outfit') showWear(); wake(); } });
 
@@ -2575,7 +2287,7 @@ async function open(){
   await Promise.race([some, wait(1600)]); await wait(shut ? 350 : 0); openDoors(); await all;
 }
 const setSortQuiet = () => $('#sortBtn').setAttribute('aria-label', 'Order: ' + sort);
-function lightUp(){ const c = $('#cord'); c.style.setProperty('--cx', geo.w - geo.post - (geo.phone ? Math.max(26, KNOBS.corners + 4) : geo.narrow ? 26 : 70) + 'px'); }
+function lightUp(){ const c = $('#cord'); c.style.setProperty('--cx', geo.w - geo.post - (geo.phone ? Math.max(26, KNOBS.corners + 4) : geo.narrow ? 56 : 84) + 'px'); }
 async function start(){ startGL(); $('#moveRange').value = movement; await open(); }
 
 start();
